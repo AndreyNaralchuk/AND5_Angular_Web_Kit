@@ -1,0 +1,360 @@
+/* Styles for the HTML that @and5/md makes. Needs the variables of tokens.css. */
+
+body {
+    margin: 0;
+    background: var(--a5-bg);
+    color: var(--a5-text);
+    font: var(--a5-size-text) / var(--a5-line-text) var(--a5-font-text);
+}
+
+.a5-article {
+    box-sizing: border-box;
+    max-width: calc(var(--a5-width-text) + 2 * var(--a5-space-3));
+    margin: 0 auto;
+    padding: var(--a5-space-5) var(--a5-space-3) var(--a5-space-6);
+    overflow-wrap: break-word;
+}
+
+.a5-article > :first-child {
+    margin-top: 0;
+}
+
+/* Text */
+
+.a5-article :is(h1, h2, h3, h4, h5, h6) {
+    margin: var(--a5-space-5) 0 var(--a5-space-2);
+    line-height: var(--a5-line-heading);
+    text-wrap: balance;
+    scroll-margin-top: var(--a5-space-3);
+}
+
+.a5-article h1 {
+    font-size: var(--a5-size-h1);
+}
+
+.a5-article h2 {
+    font-size: var(--a5-size-h2);
+}
+
+.a5-article h3 {
+    font-size: var(--a5-size-h3);
+}
+
+.a5-article :is(h4, h5, h6) {
+    font-size: var(--a5-size-text);
+}
+
+.a5-article :is(p, ul, ol, dl, figure, details) {
+    margin: 0 0 var(--a5-space-3);
+}
+
+.a5-article li > :is(ul, ol) {
+    margin-bottom: 0;
+}
+
+/* <a id="..."></a> alone in a paragraph is a target for links, not a visible paragraph. */
+.a5-article p:has(> a[id]:only-child:empty) {
+    height: 0;
+    margin: 0;
+}
+
+.a5-article a {
+    color: var(--a5-accent);
+    text-underline-offset: 0.15em;
+}
+
+.a5-article a:hover {
+    color: var(--a5-accent-strong);
+}
+
+.a5-article :focus-visible {
+    outline: 2px solid var(--a5-accent);
+    outline-offset: 2px;
+}
+
+.a5-article .a5-anchor {
+    margin-left: 0.35em;
+    color: var(--a5-text-muted);
+    text-decoration: none;
+    opacity: 0;
+}
+
+.a5-article .a5-anchor::before {
+    content: '#';
+}
+
+.a5-article :is(h2, h3, h4, h5, h6):hover .a5-anchor {
+    opacity: 1;
+}
+
+.a5-article hr {
+    margin: var(--a5-space-4) 0;
+    border: 0;
+    border-top: 1px solid var(--a5-border);
+}
+
+.a5-article img {
+    max-width: 100%;
+    height: auto;
+}
+
+.a5-article blockquote {
+    margin: 0 0 var(--a5-space-3);
+    padding-left: var(--a5-space-3);
+    border-left: 3px solid var(--a5-border);
+    color: var(--a5-text-muted);
+}
+
+.a5-article kbd {
+    padding: 0.1em 0.4em;
+    border: 1px solid var(--a5-border);
+    border-radius: var(--a5-radius);
+    background: var(--a5-surface);
+    font: 0.85em var(--a5-font-code);
+}
+
+.a5-article .contains-task-list {
+    padding-left: 0;
+    list-style: none;
+}
+
+.a5-article .contains-task-list .contains-task-list {
+    padding-left: var(--a5-space-4);
+}
+
+.a5-article__meta {
+    color: var(--a5-text-muted);
+    font-size: var(--a5-size-small);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.a5-article .footnotes {
+    margin-top: var(--a5-space-5);
+    padding-top: var(--a5-space-3);
+    border-top: 1px solid var(--a5-border);
+    font-size: var(--a5-size-small);
+}
+
+/* Tables */
+
+.a5-table {
+    margin-bottom: var(--a5-space-3);
+    overflow-x: auto;
+}
+
+.a5-table table {
+    border-collapse: collapse;
+    min-width: 100%;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+.a5-table :is(th, td) {
+    padding: var(--a5-space-2) 0.75rem;
+    border-bottom: 1px solid var(--a5-border);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: normal;
+}
+
+.a5-table [align='right'] {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.a5-table [align='center'] {
+    text-align: center;
+}
+
+.a5-table th {
+    border-bottom: 2px solid var(--a5-border);
+    white-space: nowrap;
+}
+
+/* Code */
+
+.a5-article code {
+    padding: 0.12em 0.35em;
+    border-radius: 4px;
+    background: var(--a5-surface);
+    font-family: var(--a5-font-code);
+    font-size: 0.875em;
+}
+
+.a5-code {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--a5-border);
+    border-radius: var(--a5-radius);
+    background: var(--a5-code-bg);
+    color: var(--a5-code-text);
+}
+
+.a5-code__title {
+    padding: var(--a5-space-2) var(--a5-space-3);
+    border-bottom: 1px solid var(--a5-border);
+    color: var(--a5-text-muted);
+    font: var(--a5-size-small) var(--a5-font-code);
+}
+
+.a5-code pre {
+    margin: 0;
+    padding: var(--a5-space-3);
+    overflow-x: auto;
+    line-height: 1.5;
+    tab-size: 4;
+}
+
+.a5-article .a5-code code {
+    padding: 0;
+    background: none;
+    font-size: 0.875rem;
+}
+
+.a5-code__copy {
+    position: absolute;
+    top: var(--a5-space-1);
+    right: var(--a5-space-1);
+    padding: 0 var(--a5-space-2);
+    border: 1px solid var(--a5-border);
+    border-radius: var(--a5-radius);
+    background: var(--a5-bg);
+    color: var(--a5-text-muted);
+    font: var(--a5-size-small) var(--a5-font-text);
+    cursor: pointer;
+}
+
+.a5-tk-keyword {
+    color: var(--a5-code-keyword);
+}
+
+.a5-tk-string,
+.a5-tk-string-expression,
+.a5-tk-inserted {
+    color: var(--a5-code-string);
+}
+
+.a5-tk-constant,
+.a5-tk-changed {
+    color: var(--a5-code-constant);
+}
+
+.a5-tk-function,
+.a5-tk-link {
+    color: var(--a5-code-function);
+}
+
+.a5-tk-comment {
+    color: var(--a5-code-comment);
+}
+
+.a5-tk-deleted {
+    color: var(--a5-caution);
+}
+
+.a5-tk-italic {
+    font-style: italic;
+}
+
+.a5-tk-bold {
+    font-weight: 600;
+}
+
+/* Diagrams: Mermaid draws dark text, so the background stays light in both themes. */
+
+.a5-diagram {
+    padding: var(--a5-space-3);
+    overflow-x: auto;
+    border: 1px solid var(--a5-border);
+    border-radius: var(--a5-radius);
+    background: #ffffff;
+    color: #17202f;
+    text-align: center;
+}
+
+.a5-diagram .mermaid {
+    margin: 0;
+}
+
+.a5-diagram .mermaid:not([data-processed]) {
+    text-align: left;
+    font: var(--a5-size-small) / 1.5 var(--a5-font-code);
+}
+
+/* Alerts */
+
+.a5-alert {
+    --a5-alert-color: var(--a5-note);
+
+    margin-bottom: var(--a5-space-3);
+    padding: var(--a5-space-3);
+    border: 1px solid color-mix(in srgb, var(--a5-alert-color) 35%, transparent);
+    border-radius: var(--a5-radius);
+    background: color-mix(in srgb, var(--a5-alert-color) 8%, transparent);
+}
+
+.a5-alert > :last-child {
+    margin-bottom: 0;
+}
+
+.a5-article .a5-alert__title {
+    margin-bottom: var(--a5-space-1);
+    color: var(--a5-alert-color);
+    font-weight: 600;
+}
+
+.a5-alert--tip {
+    --a5-alert-color: var(--a5-tip);
+}
+
+.a5-alert--important {
+    --a5-alert-color: var(--a5-important);
+}
+
+.a5-alert--warning {
+    --a5-alert-color: var(--a5-warning);
+}
+
+.a5-alert--caution {
+    --a5-alert-color: var(--a5-caution);
+}
+
+/* Table of contents */
+
+.a5-toc {
+    margin: var(--a5-space-4) 0;
+    padding: var(--a5-space-3);
+    border-radius: var(--a5-radius);
+    background: var(--a5-surface);
+    font-size: 0.9375rem;
+}
+
+.a5-toc__title {
+    margin: 0 0 var(--a5-space-2);
+    font-weight: 600;
+}
+
+.a5-article .a5-toc ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.a5-toc__item--3 {
+    padding-left: var(--a5-space-3);
+}
+
+@media print {
+    .a5-code__copy,
+    .a5-anchor {
+        display: none;
+    }
+}

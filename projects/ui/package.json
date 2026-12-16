@@ -1,0 +1,21 @@
+{
+    "name": "@and5/ui",
+    "version": "0.1.0",
+    "description": "AND5 design tokens and Angular components",
+    "license": "UNLICENSED",
+    "exports": {
+        ".": "./src/public-api.ts",
+        "./button": "./src/lib/button/button.ts",
+        "./contact-form": "./src/lib/contact-form/contact-form.ts",
+        "./styles/tokens.css": {
+            "default": "./styles/tokens.css"
+        }
+    },
+    "peerDependencies": {
+        "@angular/common": "^22.0.0",
+        "@angular/core": "^22.0.0"
+    },
+    "sideEffects": [
+        "*.css"
+    ]
+}

@@ -1,0 +1,10 @@
+node_modules
+dist
+releases
+.angular
+.astro
+package-lock.json
+*.md
+*.mdx
+*.html
+*.astro

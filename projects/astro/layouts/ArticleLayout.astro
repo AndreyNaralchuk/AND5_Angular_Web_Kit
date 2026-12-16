@@ -1,0 +1,92 @@
+---
+// Page of one article: title, date, contents, text, JSON-LD. The scripts are added only when the article needs them.
+import CodeCopy from '@and5/astro/components/CodeCopy.astro';
+import Diagrams from '@and5/astro/components/Diagrams.astro';
+import Toc from '@and5/astro/components/Toc.astro';
+import BaseLayout from '@and5/astro/layouts/BaseLayout.astro';
+import type { ArticleData } from '@and5/astro/schema';
+import { getTagSlug } from '@and5/astro/articles';
+import { buildArticleJsonLd, buildCanonicalUrl, formatDate } from '@and5/astro/seo';
+
+type Props = {
+    article: ArticleData;
+    headings: { depth: number; slug: string; text: string }[];
+    // `remarkPluginFrontmatter` from render(entry): the numbers of @and5/md.
+    pluginData: Record<string, any>;
+    siteName: string;
+    author: string;
+    navigation: { href: string; label: string }[];
+    // Folder of the tag pages: "/tags/". '' = no links, the site has no tag pages.
+    tagsPath?: string;
+};
+
+const LABELS = {
+    en: { updated: 'updated', minutes: 'min read', copy: 'Copy', copied: 'Copied' },
+    ru: { updated: 'обновлено', minutes: 'мин чтения', copy: 'Копировать', copied: 'Скопировано' },
+    fi: { updated: 'päivitetty', minutes: 'min lukuaika', copy: 'Kopioi', copied: 'Kopioitu' },
+};
+
+const { article, headings, pluginData, siteName, author, navigation, tagsPath = '' } = Astro.props;
+const labels = LABELS[article.lang];
+const statistics = pluginData.and5 ?? { readingMinutes: 1, hasMermaid: false };
+const hasOwnTitle = headings.some((item) => item.depth === 1);
+const jsonLd = buildArticleJsonLd({
+    ...article,
+    author,
+    url: buildCanonicalUrl(Astro.url.pathname, Astro.site ?? Astro.url),
+});
+---
+
+<BaseLayout
+    title={article.title}
+    description={article.description}
+    lang={article.lang}
+    type="article"
+    jsonLd={jsonLd}
+    isIndexed={!article.draft}
+    siteName={siteName}
+    navigation={navigation}
+>
+    <main class="a5-article" data-pagefind-body>
+        {!hasOwnTitle && <h1>{article.title}</h1>}
+        <p class="a5-article__meta" data-pagefind-ignore>
+            <time datetime={article.date.toISOString().slice(0, 10)}>{formatDate(article.date, article.lang)}</time>
+            {
+                article.updated !== undefined && (
+                    <span>
+                        , {labels.updated} {formatDate(article.updated, article.lang)}
+                    </span>
+                )
+            }
+            {`, ${statistics.readingMinutes} ${labels.minutes}`}
+        </p>
+        <div data-pagefind-ignore><Toc headings={headings} lang={article.lang} /></div>
+        <slot />
+        {
+            tagsPath !== '' && (
+                <ul class="tags" data-pagefind-ignore>
+                    {article.tags.map((tag) => (
+                        <li>
+                            <a href={`${tagsPath}${getTagSlug(tag)}/`}>{tag}</a>
+                        </li>
+                    ))}
+                </ul>
+            )
+        }
+    </main>
+    <CodeCopy label={labels.copy} doneLabel={labels.copied} />
+    {statistics.hasMermaid && <Diagrams />}
+</BaseLayout>
+
+<style>
+    :global(.a5-article) .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--a5-space-2) var(--a5-space-3);
+        margin: var(--a5-space-5) 0 0;
+        padding: var(--a5-space-3) 0 0;
+        border-top: 1px solid var(--a5-border);
+        list-style: none;
+        font-size: var(--a5-size-small);
+    }
+</style>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240" viewBox="0 0 640 240" font-family="Segoe UI, Arial, sans-serif" font-size="18" text-anchor="middle">
+    <rect width="640" height="240" fill="#f1f4f9"/>
+    <g fill="#dbeafe" stroke="#2563eb"><rect x="160" y="16" width="320" height="44" rx="6"/><rect x="120" y="70" width="400" height="44" rx="6"/><rect x="80" y="124" width="480" height="44" rx="6"/><rect x="40" y="178" width="560" height="44" rx="6"/></g>
+    <g fill="#172554"><text x="320" y="44">Site: andrey.fi</text><text x="320" y="98">@and5/astro</text><text x="320" y="152">@and5/md, @and5/ui</text><text x="320" y="206">tokens.css</text></g>
+</svg>

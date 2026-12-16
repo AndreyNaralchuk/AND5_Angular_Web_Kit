@@ -1,0 +1,12 @@
+---
+import BaseLayout from '@and5/astro/layouts/BaseLayout.astro';
+
+import { NAVIGATION, SITE_NAME } from '../site';
+---
+
+<BaseLayout title="Page not found" description="This page does not exist." siteName={SITE_NAME} navigation={NAVIGATION} isIndexed={false}>
+    <main class="a5-article">
+        <h1>Page not found</h1>
+        <p>The address is wrong or the page was moved. See <a href="/blog/">all articles</a>.</p>
+    </main>
+</BaseLayout>

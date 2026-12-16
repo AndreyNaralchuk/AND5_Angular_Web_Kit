@@ -1,0 +1,28 @@
+---
+// Table of contents of an article: headings of level 2 and 3.
+import { getLabels } from '@and5/md';
+
+type Props = {
+    headings: { depth: number; slug: string; text: string }[];
+    lang: string;
+};
+
+const { headings, lang } = Astro.props;
+const items = headings.filter((item) => (item.depth === 2 || item.depth === 3) && item.slug !== 'footnote-label');
+const title = getLabels(lang).contents;
+---
+
+{
+    items.length > 1 && (
+        <nav class="a5-toc" aria-label={title}>
+            <p class="a5-toc__title">{title}</p>
+            <ul>
+                {items.map((item) => (
+                    <li class:list={['a5-toc__item', `a5-toc__item--${item.depth}`]}>
+                        <a href={`#${item.slug}`}>{item.text}</a>
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    )
+}

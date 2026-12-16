@@ -1,0 +1,47 @@
+---
+import { formatDate } from '@and5/astro/seo';
+import type { CollectionEntry } from 'astro:content';
+
+type Props = {
+    articles: CollectionEntry<'blog'>[];
+};
+
+const { articles } = Astro.props;
+---
+
+<ul class="list">
+    {
+        articles.map((article) => (
+            <li lang={article.data.lang}>
+                <a href={`/blog/${article.id}/`}>{article.data.title}</a>
+                <p>{article.data.description}</p>
+                <time datetime={article.data.date.toISOString().slice(0, 10)}>
+                    {formatDate(article.data.date, article.data.lang)}
+                </time>
+            </li>
+        ))
+    }
+</ul>
+
+<style>
+    :global(.a5-article) .list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    li {
+        padding: var(--a5-space-3) 0;
+        border-bottom: 1px solid var(--a5-border);
+    }
+    li a {
+        font-size: var(--a5-size-h3);
+        font-weight: 600;
+    }
+    :global(.a5-article) li p {
+        margin: var(--a5-space-1) 0;
+    }
+    time {
+        color: var(--a5-text-muted);
+        font-size: var(--a5-size-small);
+    }
+</style>

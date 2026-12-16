@@ -1,0 +1,18 @@
+{
+    "name": "and5-demo",
+    "version": "0.1.0",
+    "private": true,
+    "license": "UNLICENSED",
+    "type": "module",
+    "scripts": {
+        "dev": "astro dev",
+        "build": "astro build",
+        "preview": "astro preview"
+    },
+    "dependencies": {
+        "@and5/astro": "0.1.0",
+        "@and5/md": "0.1.0",
+        "@astrojs/rss": "4.0.20",
+        "astro": "7.5.2"
+    }
+}

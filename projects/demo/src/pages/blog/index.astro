@@ -1,0 +1,17 @@
+---
+import { selectArticles } from '@and5/astro/articles';
+import BaseLayout from '@and5/astro/layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+import ArticleList from '../../components/ArticleList.astro';
+import { NAVIGATION, SITE_NAME } from '../../site';
+
+const articles = selectArticles(await getCollection('blog'), import.meta.env.DEV);
+---
+
+<BaseLayout title="Articles" description="All articles, newest first." siteName={SITE_NAME} navigation={NAVIGATION}>
+    <main class="a5-article">
+        <h1>Articles</h1>
+        <ArticleList articles={articles} />
+    </main>
+</BaseLayout>

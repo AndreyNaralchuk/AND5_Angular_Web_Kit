@@ -1,0 +1,24 @@
+---
+import { listTags, selectArticles } from '@and5/astro/articles';
+import BaseLayout from '@and5/astro/layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+import { NAVIGATION, SITE_NAME } from '../../site';
+
+const tags = listTags(selectArticles(await getCollection('blog'), import.meta.env.DEV));
+---
+
+<BaseLayout title="Tags" description="All tags of the articles." siteName={SITE_NAME} navigation={NAVIGATION}>
+    <main class="a5-article">
+        <h1>Tags</h1>
+        <ul>
+            {
+                tags.map((tag) => (
+                    <li>
+                        <a href={`/tags/${tag.slug}/`}>{tag.name}</a> ({tag.articles.length})
+                    </li>
+                ))
+            }
+        </ul>
+    </main>
+</BaseLayout>

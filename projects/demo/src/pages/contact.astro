@@ -1,0 +1,14 @@
+---
+import BaseLayout from '@and5/astro/layouts/BaseLayout.astro';
+import { And5ContactForm } from '@and5/ui/contact-form';
+
+import { NAVIGATION, SITE_NAME } from '../site';
+---
+
+<BaseLayout title="Contact" description="Contact form: an Angular island on a static page." siteName={SITE_NAME} navigation={NAVIGATION}>
+    <main class="a5-article">
+        <h1>Contact</h1>
+        <p>The form is an Angular component. This demo has no server behind <code>/api/contact</code>.</p>
+        <And5ContactForm endpoint="/api/contact" client:visible />
+    </main>
+</BaseLayout>

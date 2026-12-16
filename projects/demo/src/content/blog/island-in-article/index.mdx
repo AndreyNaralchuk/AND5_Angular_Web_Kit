@@ -1,0 +1,18 @@
+---
+title: An Angular island inside an article
+description: MDX places a component in the text.
+date: 2026-12-15
+tags: [mdx, angular]
+lang: en
+---
+
+import { And5ContactForm } from '@and5/ui/contact-form';
+
+## Form in the text
+
+> [!TIP]
+> Use `.mdx` only for articles with a component. Plain `.md` files are safer.
+
+<And5ContactForm endpoint="/api/contact" client:visible />
+
+See also [all elements](../markdown-elements/index.md).

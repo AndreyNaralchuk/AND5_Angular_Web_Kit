@@ -1,0 +1,31 @@
+---
+// <title>, description, canonical address, Open Graph and JSON-LD of a page.
+import { buildCanonicalUrl, serializeJsonLd } from '@and5/astro/seo';
+
+type Props = {
+    title: string;
+    description: string;
+    siteName: string;
+    type?: 'website' | 'article';
+    jsonLd?: Record<string, unknown>;
+    isIndexed?: boolean;
+};
+
+const { title, description, siteName, type = 'website', jsonLd, isIndexed = true } = Astro.props;
+
+if (Astro.site === undefined) {
+    throw new Error('Set `site` in defineAnd5Site: the canonical address needs it');
+}
+
+const url = buildCanonicalUrl(Astro.url.pathname, Astro.site);
+---
+
+<title>{title === siteName ? title : `${title} | ${siteName}`}</title>
+<meta name="description" content={description} />
+{isIndexed ? <link rel="canonical" href={url} /> : <meta name="robots" content="noindex" />}
+<meta property="og:type" content={type} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:site_name" content={siteName} />
+{jsonLd !== undefined && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}

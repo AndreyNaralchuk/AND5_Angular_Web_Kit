@@ -1,0 +1,16 @@
+---
+// Draws the Mermaid diagrams. Use it only on pages with diagrams: the library is large.
+---
+
+<script>
+    import mermaid from 'mermaid';
+
+    mermaid.initialize({ startOnLoad: false });
+
+    try {
+        await mermaid.run({ querySelector: '.mermaid' });
+    } catch (ex: unknown) {
+        // The text of the diagram stays visible.
+        console.error('Diagram was not drawn', ex);
+    }
+</script>

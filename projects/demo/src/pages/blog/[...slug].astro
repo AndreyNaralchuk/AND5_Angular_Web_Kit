@@ -1,0 +1,28 @@
+---
+import { selectArticles } from '@and5/astro/articles';
+import ArticleLayout from '@and5/astro/layouts/ArticleLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+import { AUTHOR, NAVIGATION, SITE_NAME } from '../../site';
+
+export async function getStaticPaths() {
+    const articles = selectArticles(await getCollection('blog'), import.meta.env.DEV);
+
+    return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+
+const { article } = Astro.props;
+const { Content, headings, remarkPluginFrontmatter } = await render(article);
+---
+
+<ArticleLayout
+    article={article.data}
+    headings={headings}
+    pluginData={remarkPluginFrontmatter}
+    siteName={SITE_NAME}
+    author={AUTHOR}
+    navigation={NAVIGATION}
+    tagsPath="/tags/"
+>
+    <Content />
+</ArticleLayout>

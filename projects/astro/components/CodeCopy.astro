@@ -1,0 +1,37 @@
+---
+// Adds a "copy" button to each code block of the page.
+type Props = {
+    label: string;
+    doneLabel: string;
+};
+
+const { label, doneLabel } = Astro.props;
+---
+
+<template data-a5-code-copy data-done={doneLabel}><button type="button" class="a5-code__copy">{label}</button></template>
+
+<script>
+    const template = document.querySelector<HTMLTemplateElement>('[data-a5-code-copy]');
+
+    if (template !== null && navigator.clipboard !== undefined) {
+        for (const figure of document.querySelectorAll('.a5-code')) {
+            const button = template.content.querySelector('button')?.cloneNode(true);
+
+            if (!(button instanceof HTMLButtonElement)) {
+                continue;
+            }
+
+            const label = button.textContent;
+            button.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(figure.querySelector('code')?.textContent ?? '');
+                    button.textContent = template.dataset.done ?? '';
+                    setTimeout(() => (button.textContent = label), 2000);
+                } catch (ex: unknown) {
+                    console.error('Clipboard write failed', ex);
+                }
+            });
+            figure.append(button);
+        }
+    }
+</script>

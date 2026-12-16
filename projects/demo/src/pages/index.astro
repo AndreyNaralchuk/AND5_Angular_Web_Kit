@@ -1,0 +1,24 @@
+---
+import { selectArticles } from '@and5/astro/articles';
+import BaseLayout from '@and5/astro/layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+import ArticleList from '../components/ArticleList.astro';
+import { NAVIGATION, SITE_NAME } from '../site';
+
+const articles = selectArticles(await getCollection('blog'), import.meta.env.DEV).slice(0, 5);
+---
+
+<BaseLayout
+    title={SITE_NAME}
+    description="Example site of the AND5 web framework: articles from Markdown, static HTML, one Angular island."
+    siteName={SITE_NAME}
+    navigation={NAVIGATION}
+>
+    <main class="a5-article">
+        <h1>Articles from Markdown, built as static HTML</h1>
+        <p>This site shows each part of the framework: design tokens, the Markdown converter, layouts and an Angular form.</p>
+        <h2>Latest articles</h2>
+        <ArticleList articles={articles} />
+    </main>
+</BaseLayout>

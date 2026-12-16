@@ -1,0 +1,23 @@
+---
+import { listTags, selectArticles } from '@and5/astro/articles';
+import BaseLayout from '@and5/astro/layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+import ArticleList from '../../components/ArticleList.astro';
+import { NAVIGATION, SITE_NAME } from '../../site';
+
+export async function getStaticPaths() {
+    const tags = listTags(selectArticles(await getCollection('blog'), import.meta.env.DEV));
+
+    return tags.map((tag) => ({ params: { tag: tag.slug }, props: { tag } }));
+}
+
+const { tag } = Astro.props;
+---
+
+<BaseLayout title={`Tag: ${tag.name}`} description={`Articles with the tag ${tag.name}.`} siteName={SITE_NAME} navigation={NAVIGATION}>
+    <main class="a5-article">
+        <h1>Tag: {tag.name}</h1>
+        <ArticleList articles={tag.articles} />
+    </main>
+</BaseLayout>
