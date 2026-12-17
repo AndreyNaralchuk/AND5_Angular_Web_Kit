@@ -2,7 +2,7 @@
     "name": "@and5/md",
     "version": "0.1.0",
     "description": "Markdown to HTML: one set of remark and rehype plugins for the and5-md tool and for Astro",
-    "license": "UNLICENSED",
+    "license": "MIT",
     "type": "module",
     "engines": {
         "node": ">=24.15.0"

@@ -3,7 +3,7 @@
     "version": "0.1.0",
     "private": true,
     "description": "AND5 web framework: design tokens, Angular components, Markdown to HTML, Astro site build",
-    "license": "UNLICENSED",
+    "license": "MIT",
     "type": "module",
     "engines": {
         "node": ">=24.15.0"

@@ -93,6 +93,13 @@ const { lang = 'en', navigation, themeLabel = 'Light or dark colors', ...seo } =
         text-decoration-thickness: 2px;
         text-underline-offset: 0.35em;
     }
+    /* Phone: name and theme button in the first line, navigation below. */
+    @media (max-width: 30rem) {
+        .a5-header__nav {
+            order: 1;
+            width: 100%;
+        }
+    }
     .a5-header a:focus-visible {
         outline: 2px solid var(--a5-accent);
         outline-offset: 2px;

@@ -96,7 +96,8 @@ describe('and5-md', () => {
     });
 
     it('finds broken links, --strict makes them an error', () => {
-        write('in/a.md', '[x](nope.md)\n\n[y](b.md#nope)\n\n![z](nope.png)\n\n[up](../outside.txt)');
+        write('in/a.md', '[x](nope.md)\n\n[y](b.md#nope)\n\n![z](nope.png)\n\n[up](../outside.txt)\n\n[m](c.mdx)');
+        write('in/c.mdx', '# C');
         write('in/b.md', '# B');
         write('outside.txt', 'private');
 
@@ -107,7 +108,8 @@ describe('and5-md', () => {
         expect(text).toMatch(/a\.md:3 missing-anchor: #nope does not exist in b\.md/);
         expect(text).toMatch(/a\.md:5 missing-file: nope\.png does not exist/);
         expect(text).toMatch(/a\.md:7 file-not-copied: \.\.\/outside\.txt/);
-        expect(existsSync(path.join(root, 'outside.txt'))).toBe(true);
+        expect(text).toMatch(/a\.md:9 file-not-copied: c\.mdx/);
+        expect(existsSync(path.join(root, 'out/c.mdx'))).toBe(false);
         expect(runCli('in', 'out', '--strict').code).toBe(1);
     });
 

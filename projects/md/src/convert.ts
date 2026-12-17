@@ -159,10 +159,10 @@ async function checkFiles(pages: Page[], inputRoot: string, outputRoot: string):
                     message: `${target.path} does not exist`,
                     line: target.line,
                 });
-            } else if (!info.isFile() || !isInside(fullPath, inputRoot) || /\.md$/i.test(fullPath)) {
+            } else if (!info.isFile() || !isInside(fullPath, inputRoot) || /\.mdx?$/i.test(fullPath)) {
                 page.warnings.push({
                     rule: 'file-not-copied',
-                    message: `${target.path} is not a file of the input folder, the link will not work`,
+                    message: `${target.path} is not converted and not copied, the link will not work`,
                     line: target.line,
                 });
             } else if (!isInside(fullPath, outputRoot)) {
