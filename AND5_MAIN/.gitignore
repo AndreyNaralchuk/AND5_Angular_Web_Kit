@@ -1,0 +1,12 @@
+/node_modules/
+/out/
+/dist/
+/src/*/out/
+/dist/
+/src/*/node_modules/
+.angular/
+.astro/
+/releases/*.tgz
+/local/
+*.log
+.env

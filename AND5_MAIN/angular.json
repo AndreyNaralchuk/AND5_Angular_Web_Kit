@@ -1,0 +1,22 @@
+{
+    "version": 1,
+    "cli": { "analytics": false },
+    "projects": {
+        "ui": {
+            "projectType": "library",
+            "root": "src/ui",
+            "sourceRoot": "src/ui/src",
+            "prefix": "and5",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:library",
+                    "options": {
+                        "tsConfig": "src/ui/tsconfig.lib.json",
+                        "outputPath": "out/ui",
+                        "assets": [{ "glob": "**/*.css", "input": "src/ui/styles", "output": "styles" }]
+                    }
+                }
+            }
+        }
+    }
+}

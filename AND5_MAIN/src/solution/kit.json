@@ -1,0 +1,9 @@
+{
+    "name": "and5-solution",
+    "level": 0,
+    "solutionDef": {
+        "solutionId": "AND5",
+        "solutionName": "AND5 Angular Web Kit"
+    },
+    "modules": ["ui", "md", "astro", "demo"]
+}

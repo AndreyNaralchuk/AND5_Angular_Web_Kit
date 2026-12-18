@@ -1,5 +1,0 @@
-{
-    "extends": "./tsconfig.base.json",
-    "compilerOptions": { "noEmit": true, "allowImportingTsExtensions": true },
-    "include": ["projects/md/src", "projects/md/tests", "projects/astro/src", "tests", "*.config.ts"]
-}
