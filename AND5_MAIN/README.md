@@ -400,7 +400,7 @@ AND5_Angular_Web_Kit\                      git root = AND5_ROOT
     │       │   ├── src\                   configuration, article fields, SEO, Pagefind
     │       │   └── layouts\, components\  Astro files
     │       └── demo\                      example site
-    ├── scripts\                           build-ts, link-ui, release
+    ├── tools\                             build-ts, link-ui, release, check_docs
     ├── tests\                             parity with Astro, browser tests
     ├── out\                               build output (not in Git)
     └── releases\                          and5-<package>-<version>.tgz

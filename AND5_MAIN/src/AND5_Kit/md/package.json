@@ -22,7 +22,7 @@
         "dist"
     ],
     "scripts": {
-        "build": "node ../../../scripts/build-ts.mjs"
+        "build": "node ../../../tools/build-ts.mjs"
     },
     "dependencies": {
         "github-slugger": "2.0.0",

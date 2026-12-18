@@ -33,7 +33,7 @@
         "components"
     ],
     "scripts": {
-        "build": "node ../../../scripts/build-ts.mjs"
+        "build": "node ../../../tools/build-ts.mjs"
     },
     "dependencies": {
         "@analogjs/astro-angular": "3.2.0",

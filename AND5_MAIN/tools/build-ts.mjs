@@ -9,7 +9,7 @@ const project = path.resolve(process.cwd(), process.argv[2] ?? '.');
 const dist = path.join(project, 'dist');
 
 if (!project.startsWith(path.join(root, 'src') + path.sep) || !existsSync(path.join(project, 'tsconfig.json'))) {
-    console.error('Usage: node scripts/build-ts.mjs <project folder in src/>');
+    console.error('Usage: node tools/build-ts.mjs <project folder in src/>');
     process.exit(2);
 }
 
