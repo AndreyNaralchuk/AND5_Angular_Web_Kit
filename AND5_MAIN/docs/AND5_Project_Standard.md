@@ -39,7 +39,7 @@ AND5_<Name>\                 git root = AND5_ROOT
     local\                   not in git: config, data, logs, tmp, backups
 ```
 
-The modules are in one group folder, as kits in AWC: `src\AND5_Kit\<module>\` (Kit), `src\AND5_FMS\<module>\` (FMS), later `src\AND5_andrey_fi\<module>\`.
+The modules are in one group folder, as kits in AWC: `src\AND5_Kit\<module>\` (Kit), `src\AND5_FMS\<module>\` (FMS), `src\AND5_andrey_fi\<module>\` (andrey_fi).
 Assets that a tool takes only from its own folder (Angular) are copied from `src\image\` by a script, not kept twice in git.
 
 ## Rules
@@ -78,7 +78,7 @@ Assets that a tool takes only from its own folder (Angular) are copied from `src
 |---|---|
 | `AND5_Angular_Web_Kit` | `src\AND5_Kit\`: `ui`, `md`, `astro`, `demo` |
 | `AND5_FMS` | `src\AND5_FMS\`: `server` (PHP Slim 4), `web` (Angular) |
-| `AND5_andrey_fi` | no modules yet. Later `site` (Astro) and `api` (PHP) |
+| `AND5_andrey_fi` | `src\AND5_andrey_fi\`: no modules yet. Later `site` (Astro) and `api` (PHP) |
 
 ## AWC -> AND5
 
