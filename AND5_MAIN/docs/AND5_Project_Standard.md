@@ -27,9 +27,10 @@ AND5_<Name>\                 git root = AND5_ROOT
     package.json, package-lock.json, tool configs (.prettierrc ...)
     docs\                    INDEX.md, documents, YYYY_MM_DD\ reports
     src\
-      solution\kit.json      the list of modules
+      solution\kit.json      the solution (solutionId, solutionName)
       image\                 shared images and icons
-      <module>\              one module: package.json or composer.json, src\, tests\
+      <Kit>\kit.json         the group of modules (AWC kit): name, level, kitDeps, modules
+      <Kit>\<module>\        one module: module.json, package.json or composer.json, src\, tests\
     out\                     all build output (not in git). No build\ or dist\ folders at other places
     config\                  templates only: *.example.*
     tools\                   tools (check_docs.mjs, one-off checks)
@@ -38,7 +39,8 @@ AND5_<Name>\                 git root = AND5_ROOT
     local\                   not in git: config, data, logs, tmp, backups
 ```
 
-In the Kit the modules are in one group folder: `src\AND5_Kit\<module>\`.
+The modules are in one group folder, as kits in AWC: `src\AND5_Kit\<module>\` (Kit), `src\AND5_FMS\<module>\` (FMS), later `src\AND5_andrey_fi\<module>\`.
+Assets that a tool takes only from its own folder (Angular) are copied from `src\image\` by a script, not kept twice in git.
 
 ## Rules
 
@@ -63,19 +65,19 @@ In the Kit the modules are in one group folder: `src\AND5_Kit\<module>\`.
 | `AND5_SRC` | `AND5_MAIN\src` |
 | `AND5_OUT` | `AND5_MAIN\out` |
 | `AND5_LOCAL` | `AND5_MAIN\local` |
-| `NODE_ENV` | `development` |
+| `NODE_ENV` | `development` (build, check and release scripts of the Kit set `production`) |
 
 5. The old name `AND5_KIT_HOME` is replaced by `AND5_ROOT`.
 6. Never print or list environment variables by the prefix `AND5_`. A secret key variable has this prefix.
 7. There are two READMEs (owner decision, 2026-12-19). The root one is short. `AND5_MAIN\README.md` is the full one.
-8. All texts in files are English. Sentences are short. Use simple words (ASD-STE100).
+8. Texts: English first, short sentences, simple words (ASD-STE100). Kit: English only. FMS: English + `<name>_RU.md` pairs. andrey_fi: `TECH_STACK.md` in Russian.
 
 ## Where each project is
 
 | Project | Modules |
 |---|---|
-| `AND5_Angular_Web_Kit` | `ui`, `md`, `astro`, `demo` |
-| `AND5_FMS` | `server` (PHP Slim 4), `web` (Angular) |
+| `AND5_Angular_Web_Kit` | `src\AND5_Kit\`: `ui`, `md`, `astro`, `demo` |
+| `AND5_FMS` | `src\AND5_FMS\`: `server` (PHP Slim 4), `web` (Angular) |
 | `AND5_andrey_fi` | no modules yet. Later `site` (Astro) and `api` (PHP) |
 
 ## AWC -> AND5
@@ -84,6 +86,7 @@ In the Kit the modules are in one group folder: `src\AND5_Kit\<module>\`.
 |---|---|
 | `stage` | `AND5_MAIN` |
 | `stage\src` | `AND5_MAIN\src` |
+| kit folder in `src` | `AND5_MAIN\src\<Kit>\` with `kit.json` |
 | `src\solution\kit.json` | `AND5_MAIN\src\solution\kit.json` (same) |
 | `src\image` | `AND5_MAIN\src\image` (same) |
 | `out` | `AND5_MAIN\out` (same) |
