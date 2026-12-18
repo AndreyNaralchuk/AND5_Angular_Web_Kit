@@ -1,5 +1,5 @@
 {
     "extends": "./tsconfig.base.json",
     "compilerOptions": { "noEmit": true, "allowImportingTsExtensions": true },
-    "include": ["src/md/src", "src/md/tests", "src/astro/src", "tests", "*.config.ts"]
+    "include": ["src/AND5_Kit/md/src", "src/AND5_Kit/md/tests", "src/AND5_Kit/astro/src", "tests", "*.config.ts"]
 }

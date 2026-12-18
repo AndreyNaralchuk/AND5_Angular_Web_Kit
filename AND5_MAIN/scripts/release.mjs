@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
 const releases = path.join(root, 'releases');
-const folders = ['src/md', 'src/astro', 'out/ui'].map((folder) => path.join(root, folder));
+const folders = ['src/AND5_Kit/md', 'src/AND5_Kit/astro', 'out/ui'].map((folder) => path.join(root, folder));
 
 mkdirSync(releases, { recursive: true });
 

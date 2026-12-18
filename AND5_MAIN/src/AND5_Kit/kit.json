@@ -1,0 +1,6 @@
+{
+    "name": "AND5_Kit",
+    "level": 7,
+    "kitDeps": ["and5-solution"],
+    "modules": ["ui", "md", "astro", "demo"]
+}

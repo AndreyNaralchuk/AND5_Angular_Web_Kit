@@ -4,9 +4,9 @@ import path from 'node:path';
 import { parseFrontMatter, renderMarkdown } from '@and5/md';
 import { describe, expect, it } from 'vitest';
 
-import { createArticleProcessor } from '../src/astro/src/processor.ts';
+import { createArticleProcessor } from '../src/AND5_Kit/astro/src/processor.ts';
 
-const FOLDER = path.resolve(import.meta.dirname, '../src/md/tests/fixtures');
+const FOLDER = path.resolve(import.meta.dirname, '../src/AND5_Kit/md/tests/fixtures');
 // images.md: Astro replaces local images with its own optimized files.
 const names = readdirSync(FOLDER).filter((name) => name.endsWith('.md') && name !== 'images.md');
 

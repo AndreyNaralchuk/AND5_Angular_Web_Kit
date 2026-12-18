@@ -1,0 +1,24 @@
+# CI for AND5_Angular_Web_Kit. The same checks as AND5_MAIN\AND5_check.ps1, without the browser tests.
+# The browser tests (npm run test:e2e) need a local Edge. They are not in CI.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: AND5_MAIN
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: AND5_MAIN/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test

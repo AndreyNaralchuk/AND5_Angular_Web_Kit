@@ -8,3 +8,5 @@ package-lock.json
 *.mdx
 *.html
 *.astro
+out
+local

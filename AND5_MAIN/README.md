@@ -1,6 +1,6 @@
 # AND5 Angular Web Kit
 
-Full description: [docs/README_FULL.md](docs/README_FULL.md). Architecture: [AND5_Angular_Web_Kit_Architecture.md](AND5_Angular_Web_Kit_Architecture.md). All documents: [docs/INDEX.md](docs/INDEX.md).
+Short version: [README.md](../README.md). Architecture: [AND5_Angular_Web_Kit_Architecture.md](docs/AND5_Angular_Web_Kit_Architecture.md). All documents: [docs/INDEX.md](docs/INDEX.md). Project standard: [AND5_Project_Standard.md](docs/AND5_Project_Standard.md).
 
 ![Astro](https://img.shields.io/badge/Astro-%23BC52EE.svg?style=for-the-badge&logo=astro&logoColor=white)
 ![Angular](https://img.shields.io/badge/Angular-%23DD0031.svg?style=for-the-badge&logo=angular&logoColor=white)
@@ -11,9 +11,35 @@ Full description: [docs/README_FULL.md](docs/README_FULL.md). Architecture: [AND
 
 <hr>
 
-A web framework for static sites with articles. It gives the design (tokens and Angular components), the conversion of Markdown to HTML and the build of the site with Astro. The first site is `andrey.fi`. The same Markdown converter is also a command line tool: `and5-md`.
+A web framework for static sites with articles. It has three packages: `@and5/md` (Markdown to HTML and the tool `and5-md`), `@and5/ui` (design tokens and Angular components) and `@and5/astro` (Astro configuration, layouts, SEO). The site gives the texts, the addresses and the pages.
 
-**Status: v0.1.0, the base works, not connected to andrey.fi yet.** 82 tests and 14 browser tests OK (2026-12-17). Not tested: the hosting one.com, a strict `Content-Security-Policy`.
+**Status: v0.1.0, the base works, not connected to andrey.fi yet.** 82 tests and 14 browser tests OK (2026-12-17). Details: [Status](#status).
+
+---
+
+## Contents
+
+1. [Features](#features)
+2. [Install](#install)
+3. [Tech stack](#tech-stack)
+4. [The tool and5-md](#tool)
+5. [What is converted](#what-is-converted)
+6. [Warnings](#warnings)
+7. [Front matter](#front-matter)
+8. [Design tokens](#tokens)
+9. [Angular components](#components)
+10. [Use in a site](#use-in-a-site)
+11. [Use from code](#use-from-code)
+12. [Repository layout](#repository-layout)
+13. [Diagrams](#diagrams)
+14. [Tests and checks](#checks)
+15. [Release](#release)
+16. [Status](#status)
+17. [License](#license)
+
+---
+
+<a id="features"></a>
 
 ## Features
 
@@ -25,50 +51,536 @@ A web framework for static sites with articles. It gives the design (tokens and 
 - A page without an Angular component loads no JavaScript file.
 - Light and dark theme from one file of CSS variables.
 
+---
+
+<a id="install"></a>
+
 ## Install
 
 Needs Node.js 24.15 or newer.
 
 ```powershell
 cd F:\DEV_HOME\WEB_Projects\AND5_Angular_Web_Kit\AND5_MAIN
-npm install
-npm run build
+.\AND5_build.ps1        # npm install (if needed) and npm run build
 ```
 
-## First run
-
-Convert a folder with Markdown to HTML:
+First run, convert a folder with Markdown:
 
 ```powershell
-node src\md\dist\cli.js F:\DEV_HOME\WEB_Projects\andrey_fi\AND5_andrey_fi F:\Temp\html --toc
+node src\AND5_Kit\md\dist\cli.js F:\DEV_HOME\WEB_Projects\AND5_andrey_fi F:\Temp\html --toc
 ```
 
-The output is one line for each page and `4 pages ok, 0 failed, ...`. Open `F:\Temp\html\README.html` in a browser: no server is necessary.
+Open the example site: `.\AND5_start.ps1` (the same as `npm run dev`).
 
-Open the example site:
+---
+
+<a id="tech-stack"></a>
+
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Site build | Astro 7.5.2, static HTML |
+| Components | Angular 22.3.3, as islands through `@analogjs/astro-angular` 3.2.0 |
+| Markdown | `unified` 11 with remark and rehype, GFM |
+| Code colors | Shiki 4.6.1, at build time |
+| Diagrams | Mermaid 13.0.0, in the browser |
+| Search | Pagefind 1.6.0, index at build time |
+| Language | TypeScript 6.0.3, strict. Node.js 24.15 or newer |
+| Tests | Vitest 5.1.2, puppeteer-core 26.2.0 with Edge |
+
+Island: an interactive component on a page that is otherwise static HTML.
+
+---
+
+<a id="tool"></a>
+
+## The tool and5-md
+
+```text
+and5-md <INPUT_FILE | INPUT_FOLDER> <OUTPUT_FOLDER> [options]
+and5-md <INPUT_FILE | INPUT_FOLDER> --check [options]
+```
+
+| Option | Meaning |
+|---|---|
+| `--check` | Only check, write nothing |
+| `--toc` | Add a table of contents (headings of level 2 and 3) |
+| `--fragment` | Only the HTML of the article, without `<html>`, CSS and scripts |
+| `--lang <code>` | Language of pages without `lang`: `en` (default), `ru`, `fi` |
+| `--html <mode>` | HTML inside Markdown: `safe` (default) or `trusted` |
+| `--drafts` | Convert pages with `draft: true` too |
+| `--strict` | Exit code 1 also for warnings |
+| `--help`, `--version` | Help, version |
+
+In this repository: `node src\AND5_Kit\md\dist\cli.js ...`. In a project with the package: `npx and5-md ...`.
 
 ```powershell
-npm run dev
+node src\AND5_Kit\md\dist\cli.js F:\DEV_HOME\AI_Projects\AND5_AI_Agent_SDK F:\Temp\sdk_html --toc
 ```
 
-All options: [The tool and5-md](docs/README_FULL.md#tool). How a site uses the framework: [Use in a site](docs/README_FULL.md#use-in-a-site).
+Result:
 
-## Packages
+```text
+<OUTPUT_FOLDER>\<sub>\<page>.html     one HTML file for each .md file
+<OUTPUT_FOLDER>\<sub>\<image>         local images and linked files of the input folder
+<OUTPUT_FOLDER>\and5-article.css      tokens and styles
+<OUTPUT_FOLDER>\mermaid.min.js        only when a page has a diagram
+```
 
-| Package | Folder | Holds |
+Exit code: `0` all pages converted, `1` a page failed or a warning with `--strict`, `2` wrong arguments or input not found. A bad page does not stop the other pages.
+
+- The pages work from the disk: no server, no network.
+- Hidden folders, `node_modules`, `dist`, `vendor` and the output folder are skipped.
+- Files outside of the input folder are never copied.
+- `.mdx` files are not converted: only Astro can build them.
+
+> [!NOTE]
+> Old files in the output folder stay there. Delete the folder yourself when a page was renamed or deleted.
+
+---
+
+<a id="what-is-converted"></a>
+
+## What is converted
+
+| Markdown | HTML |
+|---|---|
+| `## Heading` | `<h2 id="heading">` by the GitHub rules, also for Russian text, with a link to itself |
+| `> [!NOTE]` and `TIP`, `IMPORTANT`, `WARNING`, `CAUTION` | `<div class="a5-alert a5-alert--note">` with a title in the language of the page |
+| Code block with a language | `<figure class="a5-code">`, colors as classes `a5-tk-...` |
+| ` ```ts title="api.ts" ` | The same with the title `<figcaption>` |
+| `mermaid` block | `<figure class="a5-diagram"><pre class="mermaid">`, the browser draws it |
+| Table | `<div class="a5-table"><table>`: a wide table scrolls in its own box |
+| `- [x]`, `~~text~~`, `[^1]` | Task, deleted text, footnote |
+| `[text](other.md#part)` | `other.html#part` in the tool, `../other/#part` in the site |
+| `[text](https://...)` | The same link with `rel="noopener"` |
+| `![text](a.png)` | `<img>` with lazy loading from the second image on |
+| `<a id="part"></a>`, `<kbd>`, `<details>` and other safe HTML | Stays |
+| `<script>`, `<style>`, `<iframe>`, `<form>`, `onclick`, `style=`, `javascript:` | Removed with a warning |
+
+There are no `style` attributes in the HTML of an article. A strict `Content-Security-Policy` blocks such attributes.
+
+> [!WARNING]
+> `--html trusted` switches the cleaning off. Use it only for texts that you wrote yourself, never for texts of an AI agent or of other people.
+
+---
+
+<a id="warnings"></a>
+
+## Warnings
+
+Line format: `WARN  <file>:<line> <rule>: <text>`. The Astro build prints the same warnings with `[and5]`, without the line and without the rules that need other files.
+
+| Rule | When | In Astro |
 |---|---|---|
-| `@and5/md` | `src\md` | Markdown to HTML, the tool `and5-md`, styles of an article |
-| `@and5/ui` | `src\ui` | Design tokens, Angular components |
-| `@and5/astro` | `src\astro` | Astro configuration, layouts, article fields, SEO |
-| `and5-demo` | `src\demo` | Example site, not published |
+| `front-matter` | A known field has a wrong type | The schema stops the build |
+| `html-removed` | Dangerous HTML was removed | yes |
+| `unknown-language` | No syntax colors for this language | yes |
+| `image-alt` | An image has no text | yes |
+| `missing-anchor` | `#part` does not exist in this page or in the linked page | this page only |
+| `missing-file` | The linked page or file does not exist | no |
+| `file-not-copied` | The link goes out of the input folder, to a folder or to an `.mdx` file | no |
 
-## Checks
+---
 
-```powershell
-npm test              # converter, tool, SEO: without a browser
-npm run check         # everything: format, build, types, tests, demo, browser tests
+<a id="front-matter"></a>
+
+## Front matter
+
+Front matter: the block with `---` at the start of the file, in YAML.
+
+```yaml
+---
+title: All Markdown elements
+description: Each element that the converter knows, on one page.
+date: 2026-12-17
+tags: [markdown, demo]
+lang: en
+---
 ```
+
+| Field | Tool | Site | Use |
+|---|---|---|---|
+| `title` | optional: else the first heading, else the file name | required, up to 110 characters | `<title>`, heading |
+| `description` | optional | required, up to 300 characters | Search engines, link preview |
+| `date` | optional | required | Date of the article, order in lists |
+| `updated` | optional | optional | Date of the change |
+| `tags` | optional | required, at least one | Tag pages |
+| `lang` | optional, `--lang` | required: `en`, `ru`, `fi` | `<html lang>`, texts of alerts |
+| `draft` | optional | optional | `true`: the page is not made |
+
+In the site a wrong or missing field stops the build. In the tool a wrong field gives a warning, broken YAML gives `FAIL`.
+
+---
+
+<a id="tokens"></a>
+
+## Design tokens
+
+Token: a named design value. All tokens are in `src\AND5_Kit\ui\styles\tokens.css` as CSS variables. The file works without Angular.
+
+| Group | Variables |
+|---|---|
+| Surfaces and text | `--a5-bg`, `--a5-surface`, `--a5-border`, `--a5-text`, `--a5-text-muted` |
+| Actions | `--a5-accent`, `--a5-accent-strong`, `--a5-on-accent` |
+| Messages | `--a5-note`, `--a5-tip`, `--a5-important`, `--a5-warning`, `--a5-caution` |
+| Code | `--a5-code-bg`, `--a5-code-text`, `--a5-code-keyword`, `--a5-code-string`, ... |
+| Fonts | `--a5-font-text`, `--a5-font-code`, `--a5-size-...`, `--a5-line-...` |
+| Distances | `--a5-space-1` .. `--a5-space-6`, `--a5-radius`, `--a5-width-text`, `--a5-width-page` |
+
+Each color has a light and a dark value: `light-dark(#fbfcfe, #0e141f)`. The setting of the system selects one. `<html data-theme="dark">` overrides it.
+
+A site changes a value in its own CSS file, after `tokens.css`:
+
+```css
+:root {
+    --a5-accent: light-dark(#0f766e, #5eead4);
+}
+```
+
+---
+
+<a id="components"></a>
+
+## Angular components
+
+| Component | Import | Inputs |
+|---|---|---|
+| `<button and5Button>` | `@and5/ui/button` | `kind`: `primary` or `secondary` |
+| `<and5-contact-form>` | `@and5/ui/contact-form` | `endpoint` (required), `labels` (texts, English by default) |
+
+The form checks the fields, then sends `{ "name", "email", "message" }` as JSON with `POST` to `endpoint`. Each 2xx answer means "sent". After an error the text of the user stays in the form.
+
+Rules for a new component:
+
+- Standalone, signals, `OnPush`. No `zone.js`.
+- Its own folder in `src\AND5_Kit\ui\src\lib\` and its own entry in `exports` of `src\AND5_Kit\ui\package.json`.
+- Inputs are plain data: Astro writes them into the HTML. A function cannot be an input of an island.
+- No addresses, no business logic. Texts are inputs.
+- `window` and `localStorage` only in `afterNextRender` or in an event: the component also runs in Node.js at build time.
+- Colors and distances only from the tokens.
+
+---
+
+<a id="use-in-a-site"></a>
+
+## Use in a site
+
+1. Install the three `.tgz` files, Angular and Astro. The complete list of packages is in [Dependencies of a site](#site-dependencies).
+2. `astro.config.mjs`:
+
+```js
+import { defineAnd5Site } from '@and5/astro';
+
+export default defineAnd5Site({ site: 'https://andrey.fi', lang: 'ru' });
+```
+
+3. `src\content.config.ts`: one article is one folder `<slug>\index.md` with its images.
+
+```ts
+import { ArticleSchema } from '@and5/astro/schema';
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+
+export const collections = {
+    blog: defineCollection({
+        loader: glob({ base: './src/content/blog', pattern: '**/index.{md,mdx}' }),
+        schema: ArticleSchema,
+    }),
+};
+```
+
+4. Copy `tsconfig.json`, `tsconfig.app.json` and the pages from `src\AND5_Kit\demo\src\pages\`. Change the names in `src\site.ts`.
+5. Put the icon of the site into `public\favicon.svg`.
+6. `npx astro build` makes `dist\`.
+
+| Option of `defineAnd5Site` | Default | Meaning |
+|---|---|---|
+| `site` | required | Canonical address |
+| `lang` | `en` | Language for texts of articles without `lang` |
+| `html` | `safe` | Cleaning of HTML in `.md` articles |
+| `astro` | `{}` | Other Astro options, for example more integrations |
+
+| Part | Import | Use |
+|---|---|---|
+| `BaseLayout.astro` | `@and5/astro/layouts/BaseLayout.astro` | Frame of each page: `<head>`, header, footer |
+| `ArticleLayout.astro` | `@and5/astro/layouts/ArticleLayout.astro` | Page of an article |
+| `selectArticles`, `listTags`, `getTagSlug` | `@and5/astro/articles` | Articles without drafts, tag pages |
+| `ArticleSchema` | `@and5/astro/schema` | Fields of an article |
+| `buildArticleJsonLd`, `formatDate`, ... | `@and5/astro/seo` | JSON-LD, dates, addresses |
+
+> [!WARNING]
+> Astro does not hide drafts. Give each result of `getCollection` to `selectArticles`: for pages, lists, tags and RSS.
+
+An Angular component on a page:
+
+```astro
+---
+import { And5ContactForm } from '@and5/ui/contact-form';
+---
+
+<And5ContactForm endpoint="/api/contact" client:visible />
+```
+
+Inside an article the same works in `index.mdx`. Use `.mdx` only for an article with a component: an `.mdx` file is code, it is not cleaned.
+
+<a id="site-dependencies"></a>
+
+### Dependencies of a site
+
+| Package | Version |
+|---|---|
+| `@and5/md`, `@and5/ui`, `@and5/astro` | Files `and5-...-0.1.0.tgz`, all three |
+| `astro` | 7.5.2 |
+| `@angular/animations`, `common`, `compiler`, `compiler-cli`, `core`, `language-service`, `platform-browser`, `platform-server` | 22.3.3 |
+| `@angular/build` | 22.3.2 |
+| `rxjs`, `tslib`, `typescript` | 7.8.2, 2.9.1, 6.0.3 |
+| `@astrojs/rss` | 4.0.20, only for RSS |
+
+---
+
+<a id="use-from-code"></a>
+
+## Use from code
+
+```ts
+import { convertPath, renderMarkdown } from '@and5/md';
+
+const result = await renderMarkdown('# Title\n\nText', { lang: 'en' });
+console.log(result.title, result.html, result.warnings);
+
+const { items } = await convertPath('docs', 'html', { hasToc: true });
+```
+
+| Function | Result |
+|---|---|
+| `renderMarkdown(source, options, filePath)` | HTML of the article, title, front matter, headings, links, warnings |
+| `convertPath(input, outputDir, options)` | Converts files, the same work as the tool |
+| `renderPage(result, options)` | Complete HTML file |
+| `createMdPlugins(options)` | Plugins for another remark and rehype pipeline |
+
+`links` in the options: `file` (`other.html`), `folder` (`../other/`) or `keep`.
+
+---
+
+<a id="repository-layout"></a>
+
+## Repository layout
+
+```text
+AND5_Angular_Web_Kit\                      git root = AND5_ROOT
+├── README.md                              short description
+├── LICENSE                                MIT License
+├── CLAUDE.md                              rules for Claude sessions
+├── .gitignore, .gitattributes
+├── .github\workflows\ci.yml               CI: build and tests
+└── AND5_MAIN\                             the stage (like AWC stage)
+    ├── README.md                          this file
+    ├── AND5_initenv.ps1, AND5_build.ps1, AND5_start.ps1, AND5_check.ps1, AND5_release.ps1
+    ├── package.json                       workspaces, scripts, versions
+    ├── angular.json                       build of the library ui
+    ├── docs\                              INDEX.md, AND5_Project_Standard.md, Architecture
+    ├── src\
+    │   ├── solution\kit.json              solution definition
+    │   ├── image\                         shared images and icons
+    │   └── AND5_Kit\
+    │       ├── md\
+    │       │   ├── src\cli.ts             the tool and5-md
+    │       │   ├── src\convert.ts         files and folders, links between pages
+    │       │   ├── src\render.ts, page.ts one text to HTML, complete page
+    │       │   ├── src\plugins.ts         the one list of plugins
+    │       │   ├── src\plugins\           alerts, code, headings, HTML, links, tables
+    │       │   ├── styles\article.css     styles of the HTML
+    │       │   └── tests\fixtures\        <name>.md and <name>.expected.html
+    │       ├── ui\
+    │       │   ├── styles\tokens.css      design tokens, the only source
+    │       │   └── src\lib\<component>\   Angular components
+    │       ├── astro\
+    │       │   ├── src\                   configuration, article fields, SEO, Pagefind
+    │       │   └── layouts\, components\  Astro files
+    │       └── demo\                      example site
+    ├── scripts\                           build-ts, link-ui, release
+    ├── tests\                             parity with Astro, browser tests
+    ├── out\                               build output (not in Git)
+    └── releases\                          and5-<package>-<version>.tgz
+```
+
+Not in Git: `node_modules\`, `out\`, `dist\`, `.astro\`, `.angular\`, `releases\*.tgz`, `local\`.
+
+Scripts (all in `AND5_MAIN\`, all start with `AND5_`): `AND5_initenv.ps1`, `AND5_build.ps1`, `AND5_start.ps1`, `AND5_check.ps1`, `AND5_release.ps1`. The project standard is in [AND5_Project_Standard.md](docs/AND5_Project_Standard.md).
+
+---
+
+<a id="diagrams"></a>
+
+## Diagrams
+
+### 1. Packages
+
+```mermaid
+flowchart TD
+    SITE["Site: andrey.fi or demo"]:::pub
+    AST["@and5/astro<br/>configuration, layouts, SEO"]:::dev
+    MD["@and5/md<br/>Markdown to HTML"]:::dev
+    UI["@and5/ui<br/>Angular components"]:::dev
+    TOK["tokens.css"]:::data
+    CLI["Tool and5-md"]:::pub
+
+    SITE --> AST
+    SITE -->|"islands"| UI
+    AST --> MD
+    CLI --> MD
+    UI --> TOK
+    MD -->|"copy at build time"| TOK
+
+    classDef dev fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef pub fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    classDef data fill:#F3E8FF,stroke:#9333EA,color:#3B0764
+```
+
+### 2. From Markdown to HTML
+
+```mermaid
+flowchart TD
+    S["File .md"]:::data --> F["Front matter<br/>parseFrontMatter"]:::dev
+    F --> P["Markdown tree<br/>remark-parse, remark-gfm"]:::dev
+    P --> A["remarkAlerts<br/>remarkCodeTitle"]:::dev
+    A --> H["rehypeHtml<br/>parses and cleans HTML"]:::warn
+    H --> I["rehypeHeadings<br/>rehypeCode<br/>rehypeTables"]:::dev
+    I --> L["rehypeLinks<br/>links, images, anchors"]:::dev
+    L --> R["HTML of the article"]:::pub
+    R --> T["Tool: renderPage<br/>file .html"]:::pub
+    R --> W["Astro: ArticleLayout<br/>folder with index.html"]:::pub
+
+    classDef dev fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef warn fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D
+    classDef pub fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    classDef data fill:#F3E8FF,stroke:#9333EA,color:#3B0764
+```
+
+### 3. Build of a site
+
+```mermaid
+flowchart TD
+    M["index.md, index.mdx<br/>src/content/blog"]:::data --> Z{"ArticleSchema:<br/>fields correct?"}:::dev
+    Z -->|"no"| X["The build stops"]:::warn
+    Z -->|"yes"| D{"draft: true?"}:::dev
+    D -->|"yes"| K["Not published<br/>selectArticles"]:::warn
+    D -->|"no"| P["Plugins of @and5/md"]:::dev
+    P --> L["ArticleLayout<br/>title, contents, JSON-LD"]:::dev
+    C["Angular component<br/>of @and5/ui, only in .mdx"]:::data --> L
+    L --> H["dist: static HTML"]:::pub
+    H --> S["sitemap-index.xml"]:::pub
+    H --> F["Pagefind index"]:::pub
+
+    classDef dev fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef warn fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D
+    classDef pub fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    classDef data fill:#F3E8FF,stroke:#9333EA,color:#3B0764
+```
+
+### 4. States of the contact form
+
+```mermaid
+stateDiagram-v2
+    [*] --> edit
+    edit --> edit : send with wrong fields, errors are shown
+    edit --> sending : send, all fields correct
+    sending --> sent : answer 2xx
+    sending --> failed : other answer, no connection, 15 s
+    failed --> sending : send again
+    sent --> [*]
+
+    classDef dev fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef wait fill:#FEF3C7,stroke:#D97706,color:#422006
+    classDef pub fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    classDef warn fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D
+    class edit dev
+    class sending wait
+    class sent pub
+    class failed warn
+```
+
+---
+
+<a id="checks"></a>
+
+## Tests and checks
+
+| Command | What it checks |
+|---|---|
+| `npm test` | Builds `@and5/md`, then all tests without a browser |
+| `npm run test:e2e` | The built demo in Edge or Chrome. Another browser: variable `AND5_BROWSER` |
+| `npm run types` | TypeScript types |
+| `npm run format` | Formats the code (Prettier) |
+| `npm run check` | All of this in the correct order |
+
+| Test file | What it proves |
+|---|---|
+| `src\AND5_Kit\md\tests\convert.fixtures.test.ts` | 12 Markdown files give exactly the saved HTML |
+| `src\AND5_Kit\md\tests\render.test.ts` | Front matter, 15 attacks with HTML, warnings, links, page |
+| `src\AND5_Kit\md\tests\cli.test.ts` | The built tool: files, exit codes, drafts, broken links |
+| `src\AND5_Kit\astro\src\AND5_Kit\astro.test.ts` | Article fields, drafts, tags, JSON-LD |
+| `tests\parity.test.ts` | The tool and Astro give the same HTML |
+| `tests\e2e\demo.test.ts` | Diagram, theme, form, width of a phone, no draft in the build |
+
+A new Markdown case:
+
+1. Write `src\AND5_Kit\md\tests\fixtures\<name>.md`.
+2. `npm run test:update` writes `<name>.expected.html`.
+3. Read the new HTML. The test only protects what you checked here.
+
+---
+
+<a id="release"></a>
+
+## Release
+
+1. Set the new version in `package.json` of all three packages: `npm run release` packs all three and stops at the first file that exists. Set the new versions also in `dependencies`: `@and5/md` in `@and5/astro`, `@and5/md` and `@and5/astro` in the demo.
+2. `npm run check`
+3. `npm run release` writes `releases\and5-<package>-<version>.tgz`. An existing version is not overwritten.
+4. In the site: `npm install <path to the three files>`.
+
+---
+
+<a id="status"></a>
+
+## Status
+
+| Part | State |
+|---|---|
+| Converter and tool | Ready, tested. 26 real documents converted without a warning (2026-12-17) |
+| Tokens, styles, light and dark theme | Ready, checked in Edge |
+| Components `button`, `contact-form` | Ready, tested in Edge with a replacement for the server |
+| Astro configuration, layouts, tags, RSS, sitemap | Ready, demo: 13 pages |
+| Installation from `.tgz` in an empty project | Tested 2026-12-17 |
+| Pagefind index | Is made. The search page is not written |
+| Other components: field, dialog, message, table, comments, search | Not started |
+| Connection to `andrey.fi` | Not started |
+
+Measured in the demo (gzip):
+
+| Page | HTML | JavaScript files |
+|---|---|---|
+| List or article without a component and without a diagram | 1.7 to 2.7 KB | 0 |
+| Page with the Angular form | 4.6 KB | 58 KB |
+| Article with a Mermaid diagram | 3.0 KB | 116 KB at the start, more for the diagram type |
+
+### Known limits
+
+- Mermaid draws in the browser. Without JavaScript the reader sees the text of the diagram.
+- The background of a diagram is white in the dark theme too.
+- `Content-Security-Policy`: the article has no `style` attributes, but the pages have inline scripts and styles of Astro and Angular. They need hashes. Not tested.
+- Images in HTML form (`<img src="a.png">`) are not optimized by Astro. Use `![text](a.png)`.
+- The tool does not delete old files in the output folder.
+
+---
+
+<a id="license"></a>
 
 ## License
 
-Copyright (c) 2026 Andrey Naralchuk. MIT License, see [LICENSE](LICENSE).
+Copyright (c) 2026 Andrey Naralchuk. MIT License: use, change and distribution are allowed, the copyright notice and the license text must stay. Full text: [`LICENSE`](../LICENSE).
+
+Libraries of other authors (npm) keep their own licenses.

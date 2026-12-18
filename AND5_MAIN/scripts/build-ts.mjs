@@ -1,5 +1,5 @@
 // Builds one TypeScript package: cleans dist, runs tsc, copies the styles.
-// tokens.css has one source: src/ui/styles. The package @and5/md gets a copy for pages without Angular.
+// tokens.css has one source: src/AND5_Kit/ui/styles. The package @and5/md gets a copy for pages without Angular.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, rmSync } from 'node:fs';
 import path from 'node:path';
@@ -24,7 +24,7 @@ if (result.status !== 0) {
 
 if (existsSync(path.join(project, 'styles'))) {
     cpSync(path.join(project, 'styles'), path.join(dist, 'styles'), { recursive: true });
-    cpSync(path.join(root, 'src', 'ui', 'styles', 'tokens.css'), path.join(dist, 'styles', 'tokens.css'));
+    cpSync(path.join(root, 'src', 'AND5_Kit', 'ui', 'styles', 'tokens.css'), path.join(dist, 'styles', 'tokens.css'));
 }
 
 console.log('Built ' + path.relative(root, dist));

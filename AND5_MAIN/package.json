@@ -9,9 +9,9 @@
         "node": ">=24.15.0"
     },
     "workspaces": [
-        "src/md",
-        "src/astro",
-        "src/demo"
+        "src/AND5_Kit/md",
+        "src/AND5_Kit/astro",
+        "src/AND5_Kit/demo"
     ],
     "scripts": {
         "build": "npm run build:ui && npm run build:md && npm run build:astro",
@@ -21,12 +21,13 @@
         "build:demo": "npm run build -w and5-demo",
         "dev": "npm run dev -w and5-demo",
         "test": "npm run build:md && vitest run",
-        "test:update": "vitest run src/md/tests/convert.fixtures.test.ts -u",
+        "test:update": "vitest run src/AND5_Kit/md/tests/convert.fixtures.test.ts -u",
         "test:e2e": "vitest run --config vitest.e2e.config.ts",
         "types": "tsc --noEmit -p tsconfig.json",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "check": "npm run format:check && npm run build && npm run types && vitest run && npm run build:demo && npm run test:e2e",
+        "check:docs": "node tools/check_docs.mjs",
+        "check": "npm run check:docs && npm run format:check && npm run build && npm run types && vitest run && npm run build:demo && npm run test:e2e",
         "release": "node scripts/release.mjs"
     },
     "dependencies": {

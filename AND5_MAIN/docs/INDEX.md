@@ -1,6 +1,6 @@
 # AND5 Angular Web Kit - documentation index
 
-All documents of the project and the rules for them. Date: 2026-12-17.
+All documents of the project and the rules for them. Date: 2026-12-19.
 
 ## Rules
 
@@ -12,14 +12,21 @@ All documents of the project and the rules for them. Date: 2026-12-17.
 
 | Document | File |
 |---|---|
-| Short description, install, first run | [README.md](../README.md) |
-| Full description: tool, converter, tokens, components, site, tests | [README_FULL.md](README_FULL.md) |
-| License (MIT) | [LICENSE](../LICENSE) |
+| Short description, start commands, environment variables | [README.md](../../README.md) |
+| Full description: tool, converter, tokens, components, site, tests | [README.md](../README.md) |
+| License (MIT) | [LICENSE](../../LICENSE) |
+| Rules for Claude sessions | [CLAUDE.md](../../CLAUDE.md) |
+
+## Standard
+
+| Document | File |
+|---|---|
+| AND5 project standard: layout, scripts, variables, READMEs (2026-12-19) | [AND5_Project_Standard.md](AND5_Project_Standard.md) |
 
 ## Design and analysis
 
 | Document | File |
 |---|---|
-| Architecture: decisions, reasons, layers, plan, open questions | [AND5_Angular_Web_Kit_Architecture.md](../AND5_Angular_Web_Kit_Architecture.md) |
+| Architecture: decisions, reasons, layers, plan, open questions | [AND5_Angular_Web_Kit_Architecture.md](AND5_Angular_Web_Kit_Architecture.md) |
 
-The architecture says why the framework is built this way. `README_FULL.md` describes the code.
+The architecture says why the framework is built this way. `AND5_MAIN\README.md` describes the code.
