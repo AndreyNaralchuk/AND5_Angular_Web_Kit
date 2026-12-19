@@ -1,6 +1,6 @@
 {
     "extends": "../../../tsconfig.base.json",
-    "compilerOptions": { "rootDir": "src", "outDir": "dist", "rewriteRelativeImportExtensions": true },
+    "compilerOptions": { "rootDir": "src", "outDir": "../../../out/md", "rewriteRelativeImportExtensions": true },
     "include": ["src"],
     "exclude": ["src/**/*.test.ts"]
 }

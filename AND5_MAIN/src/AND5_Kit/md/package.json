@@ -8,19 +8,16 @@
         "node": ">=24.15.0"
     },
     "bin": {
-        "and5-md": "dist/cli.js"
+        "and5-md": "cli.js"
     },
     "exports": {
         ".": {
-            "types": "./dist/index.d.ts",
-            "default": "./dist/index.js"
+            "types": "./index.d.ts",
+            "default": "./index.js"
         },
-        "./styles/article.css": "./dist/styles/article.css",
-        "./styles/tokens.css": "./dist/styles/tokens.css"
+        "./styles/article.css": "./styles/article.css",
+        "./styles/tokens.css": "./styles/tokens.css"
     },
-    "files": [
-        "dist"
-    ],
     "scripts": {
         "build": "node ../../../tools/build-ts.mjs"
     },

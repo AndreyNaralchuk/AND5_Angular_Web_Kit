@@ -1,6 +1,6 @@
 # AND5 Angular Web Kit - documentation index
 
-All documents of the project and the rules for them. Date: 2026-12-19.
+All documents of the project and the rules for them. Date: 2026-12-20.
 
 ## Rules
 
@@ -21,7 +21,7 @@ All documents of the project and the rules for them. Date: 2026-12-19.
 
 | Document | File |
 |---|---|
-| AND5 project standard: layout, scripts, variables, READMEs (2026-12-19) | [AND5_Project_Standard.md](AND5_Project_Standard.md) |
+| AND5 project standard: layout, scripts, variables, READMEs, AND5_aw.ps1, out\ and repo\ folders, tests in modules (2026-12-20) | [AND5_Project_Standard.md](AND5_Project_Standard.md) |
 
 ## Design and analysis
 

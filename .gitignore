@@ -1,5 +1,6 @@
 # AND5 git root. The paths start with AND5_MAIN/ (the stage folder).
 /AND5_MAIN/node_modules/
+# All build output: out/site, out/ui, out/md, out/astro, out/releases. No dist/ at other places.
 /AND5_MAIN/out/
 /AND5_MAIN/dist/
 /AND5_MAIN/src/*/dist/
@@ -8,7 +9,6 @@
 /AND5_MAIN/src/*/*/node_modules/
 .angular/
 .astro/
-/AND5_MAIN/releases/*.tgz
 /AND5_MAIN/local/
 *.log
 .env

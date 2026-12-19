@@ -15,7 +15,7 @@
     ],
     "scripts": {
         "build": "npm run build:ui && npm run build:md && npm run build:astro",
-        "build:ui": "ng build ui && node tools/link-ui.mjs",
+        "build:ui": "ng build ui && node tools/link-out.mjs ui",
         "build:md": "npm run build -w @and5/md",
         "build:astro": "npm run build -w @and5/astro",
         "build:demo": "npm run build -w and5-demo",

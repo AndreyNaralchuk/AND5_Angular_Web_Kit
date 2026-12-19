@@ -9,29 +9,24 @@
     },
     "exports": {
         ".": {
-            "types": "./dist/index.d.ts",
-            "default": "./dist/index.js"
+            "types": "./index.d.ts",
+            "default": "./index.js"
         },
         "./articles": {
-            "types": "./dist/articles.d.ts",
-            "default": "./dist/articles.js"
+            "types": "./articles.d.ts",
+            "default": "./articles.js"
         },
         "./schema": {
-            "types": "./dist/schema.d.ts",
-            "default": "./dist/schema.js"
+            "types": "./schema.d.ts",
+            "default": "./schema.js"
         },
         "./seo": {
-            "types": "./dist/seo.d.ts",
-            "default": "./dist/seo.js"
+            "types": "./seo.d.ts",
+            "default": "./seo.js"
         },
         "./layouts/*": "./layouts/*",
         "./components/*": "./components/*"
     },
-    "files": [
-        "dist",
-        "layouts",
-        "components"
-    ],
     "scripts": {
         "build": "node ../../../tools/build-ts.mjs"
     },

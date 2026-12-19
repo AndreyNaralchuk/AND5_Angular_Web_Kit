@@ -1,6 +1,6 @@
 ﻿# ---------------------------------------------------------
-# AND5_release.ps1  / 2026-12-19 / ANa
-# Packs the packages into releases\*.tgz (runs npm run release).
+# AND5_release.ps1  / 2026-12-20 / ANa
+# Packs the built packages (out\md, out\astro, out\ui) into out\releases\*.tgz (runs npm run release).
 # Run AND5_check.ps1 first. A version is packed only once.
 # ---------------------------------------------------------
 . (Join-Path $PSScriptRoot 'AND5_initenv.ps1')

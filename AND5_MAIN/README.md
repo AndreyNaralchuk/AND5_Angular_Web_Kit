@@ -13,7 +13,7 @@ Short version: [README.md](../README.md). Architecture: [AND5_Angular_Web_Kit_Ar
 
 A web framework for static sites with articles. It has three packages: `@and5/md` (Markdown to HTML and the tool `and5-md`), `@and5/ui` (design tokens and Angular components) and `@and5/astro` (Astro configuration, layouts, SEO). The site gives the texts, the addresses and the pages.
 
-**Status: v0.1.0, the base works, not connected to andrey.fi yet.** 82 tests and 14 browser tests OK (2026-12-17). Details: [Status](#status).
+**Status: v0.1.0, the base works, not connected to andrey.fi yet.** 82 tests and 14 browser tests OK (2026-12-20). Details: [Status](#status).
 
 ---
 
@@ -67,7 +67,7 @@ cd F:\DEV_HOME\WEB_Projects\AND5_Angular_Web_Kit\AND5_MAIN
 First run, convert a folder with Markdown:
 
 ```powershell
-node src\AND5_Kit\md\dist\cli.js F:\DEV_HOME\WEB_Projects\AND5_andrey_fi F:\Temp\html --toc
+node out\md\cli.js F:\DEV_HOME\WEB_Projects\AND5_andrey_fi F:\Temp\html --toc
 ```
 
 Open the example site: `.\AND5_start.ps1` (the same as `npm run dev`).
@@ -113,10 +113,10 @@ and5-md <INPUT_FILE | INPUT_FOLDER> --check [options]
 | `--strict` | Exit code 1 also for warnings |
 | `--help`, `--version` | Help, version |
 
-In this repository: `node src\AND5_Kit\md\dist\cli.js ...`. In a project with the package: `npx and5-md ...`.
+In this repository: `node out\md\cli.js ...`. In a project with the package: `npx and5-md ...`.
 
 ```powershell
-node src\AND5_Kit\md\dist\cli.js F:\DEV_HOME\AI_Projects\AND5_AI_Agent_SDK F:\Temp\sdk_html --toc
+node out\md\cli.js F:\DEV_HOME\AI_Projects\AND5_AI_Agent_SDK F:\Temp\sdk_html --toc
 ```
 
 Result:
@@ -293,7 +293,7 @@ export const collections = {
 
 4. Copy `tsconfig.json`, `tsconfig.app.json` and the pages from `src\AND5_Kit\demo\src\pages\`. Change the names in `src\site.ts`.
 5. Put the icon of the site into `public\favicon.svg`.
-6. `npx astro build` makes `dist\`.
+6. `npx astro build` makes the site in `dist\` of your site project. The demo writes it to `AND5_MAIN\out\site\`.
 
 | Option of `defineAnd5Site` | Default | Meaning |
 |---|---|---|
@@ -377,14 +377,17 @@ AND5_Angular_Web_Kit\                      git root = AND5_ROOT
 ├── .github\workflows\ci.yml               CI: build and tests
 └── AND5_MAIN\                             the stage (like AWC stage)
     ├── README.md                          this file
+    ├── AND5_aw.ps1                        one entry: AND5_aw.ps1 start|build|check|release (like AWC aw)
     ├── AND5_initenv.ps1, AND5_build.ps1, AND5_start.ps1, AND5_check.ps1, AND5_release.ps1
-    ├── package.json                       workspaces, scripts, versions
+    ├── package.json                       the one package.json: workspaces, scripts, versions
+    ├── node_modules\                      the one node_modules (not in Git)
     ├── angular.json                       build of the library ui
     ├── docs\                              INDEX.md, AND5_Project_Standard.md, Architecture
     ├── src\
     │   ├── solution\kit.json              solution definition
     │   ├── image\                         shared images and icons
     │   └── AND5_Kit\
+    │       │   (each module also has module.json and package.json)
     │       ├── md\
     │       │   ├── src\cli.ts             the tool and5-md
     │       │   ├── src\convert.ts         files and folders, links between pages
@@ -392,23 +395,25 @@ AND5_Angular_Web_Kit\                      git root = AND5_ROOT
     │       │   ├── src\plugins.ts         the one list of plugins
     │       │   ├── src\plugins\           alerts, code, headings, HTML, links, tables
     │       │   ├── styles\article.css     styles of the HTML
-    │       │   └── tests\fixtures\        <name>.md and <name>.expected.html
+    │       │   └── tests\                 unit tests, fixtures\<name>.md and <name>.expected.html
     │       ├── ui\
     │       │   ├── styles\tokens.css      design tokens, the only source
     │       │   └── src\lib\<component>\   Angular components
     │       ├── astro\
     │       │   ├── src\                   configuration, article fields, SEO, Pagefind
     │       │   └── layouts\, components\  Astro files
-    │       └── demo\                      example site
-    ├── tools\                             build-ts, link-ui, release, check_docs
-    ├── tests\                             parity with Astro, browser tests
-    ├── out\                               build output (not in Git)
-    └── releases\                          and5-<package>-<version>.tgz
+    │       └── demo\                      example site, tests\e2e\ browser tests
+    ├── tools\                             build-ts, link-out, release, check_docs
+    ├── tests\                             only tests over several modules: parity with Astro
+    └── out\                               all build output (not in Git)
+        ├── site\                          the demo site
+        ├── ui\, md\, astro\               ready packages, each with its package.json
+        └── releases\                      and5-<package>-<version>.tgz
 ```
 
-Not in Git: `node_modules\`, `out\`, `dist\`, `.astro\`, `.angular\`, `releases\*.tgz`, `local\`.
+Not in Git: `node_modules\`, `out\`, `.astro\`, `.angular\`, `local\`. There are no `dist\` folders: all build output is in `out\`.
 
-Scripts (all in `AND5_MAIN\`, all start with `AND5_`): `AND5_initenv.ps1`, `AND5_build.ps1`, `AND5_start.ps1`, `AND5_check.ps1`, `AND5_release.ps1`. The project standard is in [AND5_Project_Standard.md](docs/AND5_Project_Standard.md).
+Scripts (all in `AND5_MAIN\`, all start with `AND5_`): `AND5_aw.ps1`, `AND5_initenv.ps1`, `AND5_build.ps1`, `AND5_start.ps1`, `AND5_check.ps1`, `AND5_release.ps1`. The project standard is in [AND5_Project_Standard.md](docs/AND5_Project_Standard.md).
 
 ---
 
@@ -470,7 +475,7 @@ flowchart TD
     D -->|"no"| P["Plugins of @and5/md"]:::dev
     P --> L["ArticleLayout<br/>title, contents, JSON-LD"]:::dev
     C["Angular component<br/>of @and5/ui, only in .mdx"]:::data --> L
-    L --> H["dist: static HTML"]:::pub
+    L --> H["Site folder: static HTML"]:::pub
     H --> S["sitemap-index.xml"]:::pub
     H --> F["Pagefind index"]:::pub
 
@@ -523,7 +528,7 @@ stateDiagram-v2
 | `src\AND5_Kit\md\tests\cli.test.ts` | The built tool: files, exit codes, drafts, broken links |
 | `src\AND5_Kit\astro\src\AND5_Kit\astro.test.ts` | Article fields, drafts, tags, JSON-LD |
 | `tests\parity.test.ts` | The tool and Astro give the same HTML |
-| `tests\e2e\demo.test.ts` | Diagram, theme, form, width of a phone, no draft in the build |
+| `src\AND5_Kit\demo\tests\e2e\demo.test.ts` | Diagram, theme, form, width of a phone, no draft in the build |
 
 A new Markdown case:
 
@@ -539,7 +544,7 @@ A new Markdown case:
 
 1. Set the new version in `package.json` of all three packages: `npm run release` packs all three and stops at the first file that exists. Set the new versions also in `dependencies`: `@and5/md` in `@and5/astro`, `@and5/md` and `@and5/astro` in the demo.
 2. `npm run check`
-3. `npm run release` writes `releases\and5-<package>-<version>.tgz`. An existing version is not overwritten.
+3. `npm run release` packs `out\md`, `out\astro`, `out\ui` and writes `out\releases\and5-<package>-<version>.tgz`. An existing version is not overwritten.
 4. In the site: `npm install <path to the three files>`.
 
 ---

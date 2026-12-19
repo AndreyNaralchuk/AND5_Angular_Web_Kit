@@ -9,7 +9,8 @@ import { pathToFileURL } from 'node:url';
 import puppeteer, { type Browser, type Page } from 'puppeteer-core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-const ROOT = path.resolve(import.meta.dirname, '../..');
+// ROOT is AND5_MAIN: tests/e2e -> demo -> AND5_Kit -> src -> AND5_MAIN.
+const ROOT = path.resolve(import.meta.dirname, '../../../../..');
 const DIST = path.join(ROOT, 'out/site');
 const BROWSERS = [
     process.env['AND5_BROWSER'] ?? '',
@@ -194,7 +195,7 @@ describe('in the browser', () => {
 
         try {
             writeFileSync(path.join(folder, 'a.md'), '# A\n\n```mermaid\nflowchart LR\n    A --> B\n```\n');
-            spawnSync(process.execPath, [path.join(ROOT, 'src/AND5_Kit/md/dist/cli.js'), 'a.md', 'out'], {
+            spawnSync(process.execPath, [path.join(ROOT, 'out/md/cli.js'), 'a.md', 'out'], {
                 cwd: folder,
             });
             const { page, errors } = await open(pathToFileURL(path.join(folder, 'out/a.html')).href);

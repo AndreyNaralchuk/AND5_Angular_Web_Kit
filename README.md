@@ -8,17 +8,20 @@ A web framework for static sites with articles: design tokens, Angular component
 | `stage\src\` (modules) | `AND5_MAIN\src\` (`AND5_Kit\`: `md`, `astro`, `ui`, `demo`) |
 | `src\solution\kit.json` | `AND5_MAIN\src\solution\kit.json` |
 | `src\image\` | `AND5_MAIN\src\image\` |
-| `stage\out\` (local build) | `AND5_MAIN\out\` (`out\ui`: built library) |
+| `stage\out\` (local build) | `AND5_MAIN\out\` (`site`, `ui`, `md`, `astro`, `releases`) |
+| `stage\package.json`, `stage\node_modules\` | `AND5_MAIN\package.json`, `AND5_MAIN\node_modules\` (one for all modules) |
 | `initEnv` | `AND5_MAIN\AND5_initenv.ps1` |
+| `aw` | `AND5_MAIN\AND5_aw.ps1` |
 | `awbuild` | `AND5_MAIN\AND5_build.ps1` |
 | `aw start` | `AND5_MAIN\AND5_start.ps1` |
 
 ```powershell
 cd F:\DEV_HOME\WEB_Projects\AND5_Angular_Web_Kit\AND5_MAIN
-.\AND5_build.ps1      # npm run build
-.\AND5_start.ps1      # npm run dev
-.\AND5_check.ps1      # all checks, like CI
-.\AND5_release.ps1    # .tgz files into releases\
+.\AND5_aw.ps1         # list of the commands
+.\AND5_aw.ps1 build   # = .\AND5_build.ps1: npm run build
+.\AND5_aw.ps1 start   # = .\AND5_start.ps1: npm run dev
+.\AND5_aw.ps1 check   # = .\AND5_check.ps1: all checks, like CI
+.\AND5_aw.ps1 release # = .\AND5_release.ps1: .tgz files into out\releases\
 . .\AND5_initenv.ps1  # only the environment variables
 ```
 

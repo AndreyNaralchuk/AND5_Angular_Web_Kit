@@ -98,7 +98,7 @@ async function run(args: string[]): Promise<number> {
     }
 
     if (args.includes('--version')) {
-        const manifest: unknown = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+        const manifest: unknown = JSON.parse(await readFile(new URL('./package.json', import.meta.url), 'utf8'));
         console.log(String(Reflect.get(Object(manifest), 'version')));
         return 0;
     }

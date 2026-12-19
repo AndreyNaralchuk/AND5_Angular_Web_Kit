@@ -1,7 +1,7 @@
 # AND5 Angular Web Kit: architecture v1
 
 > **Status:** the base is implemented (v0.1.0), the component plan is ahead
-> **Date:** 2026-12-17
+> **Date:** 2026-12-20 (layout: AWC stage style)
 > **Scope of v1:** design, Markdown → HTML, build of a static site. The first site is `andrey.fi`.
 > **Based on:**
 > - `F:\DEV_HOME\WEB_Projects\AND5_andrey_fi\TECH_STACK.md` - selected technologies, sections 4.4, 5.1 and 5.2
@@ -43,7 +43,7 @@
 flowchart LR
     MD["Article index.md"]:::data --> ENG["@and5/md"]:::dev
     ENG --> CLI["Tool and5-md"]:::dev --> FILE["Files .html<br/>to read from the disk"]:::pub
-    ENG --> AST["@and5/astro"]:::dev --> DIST["dist<br/>site for one.com"]:::pub
+    ENG --> AST["@and5/astro"]:::dev --> DIST["Site folder<br/>for one.com"]:::pub
     UI["@and5/ui<br/>Angular components"]:::dev --> AST
     TOK["tokens.css"]:::data --> UI
     TOK --> ENG
@@ -101,7 +101,7 @@ Rules:
 | 4 | HTML in an article is cleaned by default | Trust in the complete text | An AI agent will be able to write drafts (`TECH_STACK.md`, section 8) |
 | 5 | Mermaid draws in the browser | SVG at build time | SVG at build time needs a browser on the PC. The library is loaded only on pages with a diagram |
 | 6 | Plain CSS with variables | Tailwind CSS | The converter makes the HTML of an article: it has no Tailwind classes. No additional build |
-| 7 | `@and5/ui` is connected through `out\ui`, not as a workspace | The `.ts` sources directly | The example site checks the real built package |
+| 7 | `@and5/ui`, `@and5/md` and `@and5/astro` are connected through `out\ui`, `out\md`, `out\astro` (junctions in `node_modules\@and5\`, made by `tools\link-out.mjs`) | The sources or `dist\` folders in `src` | The example site checks the real built packages. All build output is in `out\`, as in AWC (changed 2026-12-20) |
 | 8 | The Angular plugin gets only files with `@angular/core` | All `.ts` files of the site | Otherwise it empties normal `.ts` files: the build fails with `is not exported` (found 2026-12-17) |
 | 9 | Angular 22 in `peerDependencies` of the package `@and5/astro` | Only in the site | Without this npm selects Angular 20 for `@analogjs/astro-angular` |
 | 10 | Exact versions of packages | Ranges with `^` | Astro and `@analogjs/astro-angular` are updated independently. An update is a separate step with `npm run check` |
@@ -206,7 +206,7 @@ An article is a folder, as decided in `TECH_STACK.md`, section 4.4:
 ```text
 src\content\blog\<slug>\index.md      the article. index.mdx if a component is necessary
 src\content\blog\<slug>\*.png         images of the article
-dist\blog\<slug>\index.html           the result
+out\site\blog\<slug>\index.html       the result (demo; your site: its own output folder)
 ```
 
 | Script on the page | When |
@@ -224,11 +224,13 @@ dist\blog\<slug>\index.html           the result
 |---|---|
 | Saved results `<name>.md` → `<name>.expected.html` | Each change of the HTML, also after an update of libraries |
 | Behavior | Field errors, attacks, line numbers, links |
-| Tool | A real run of `dist\cli.js`: files, exit codes |
+| Tool | A real run of `out\md\cli.js`: files, exit codes |
 | Parity | The tool and Astro give different results |
 | Browser | An island does not start, a diagram is not drawn, a page is wider than a phone, an error in the console |
 
 `npm run check` runs everything. It is mandatory before a release.
+
+The tests are in the module: `src\AND5_Kit\<module>\tests\`. Browser tests: `src\AND5_Kit\demo\tests\e2e\`. Only the parity test (several modules) is in `AND5_MAIN\tests\`.
 
 ---
 
