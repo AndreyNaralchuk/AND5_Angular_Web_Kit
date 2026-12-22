@@ -3,6 +3,7 @@
 import '@and5/md/styles/tokens.css';
 import '@and5/md/styles/article.css';
 
+import AND5_ThemeScript from '@and5/astro/components/AND5_ThemeScript.astro';
 import Seo from '@and5/astro/components/Seo.astro';
 import ThemeToggle from '@and5/astro/components/ThemeToggle.astro';
 
@@ -16,9 +17,11 @@ type Props = {
     jsonLd?: Record<string, unknown>;
     isIndexed?: boolean;
     themeLabel?: string;
+    // false: no header and no footer. The page brings its own ones, as ArticleLayout.astro.
+    hasFrame?: boolean;
 };
 
-const { lang = 'en', navigation, themeLabel = 'Light or dark colors', ...seo } = Astro.props;
+const { lang = 'en', navigation, themeLabel = 'Light or dark colors', hasFrame = true, ...seo } = Astro.props;
 ---
 
 <!doctype html>
@@ -30,86 +33,91 @@ const { lang = 'en', navigation, themeLabel = 'Light or dark colors', ...seo } =
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <Seo {...seo} />
         <slot name="head" />
-        <script is:inline>
-            // Before the first paint: the page must not flash in the other theme.
-            try {
-                const theme = localStorage.getItem('a5-theme');
-                if (theme === 'light' || theme === 'dark') {
-                    document.documentElement.dataset.theme = theme;
-                }
-            } catch {}
-        </script>
+        <AND5_ThemeScript />
     </head>
     <body>
-        <header class="a5-header">
-            <a class="a5-header__name" href="/">{seo.siteName}</a>
-            <nav class="a5-header__nav">
-                {
-                    navigation.map((item) => (
-                        <a href={item.href} aria-current={Astro.url.pathname.startsWith(item.href) ? 'page' : undefined}>
-                            {item.label}
-                        </a>
-                    ))
-                }
-            </nav>
-            <ThemeToggle label={themeLabel} />
-        </header>
+        {
+            hasFrame && (
+                <header class="and5-header">
+                    <a class="and5-header__name" href="/">
+                        {seo.siteName}
+                    </a>
+                    <nav class="and5-header__nav">
+                        {navigation.map((item) => (
+                            <a
+                                href={item.href}
+                                aria-current={Astro.url.pathname.startsWith(item.href) ? 'page' : undefined}
+                            >
+                                {item.label}
+                            </a>
+                        ))}
+                    </nav>
+                    <ThemeToggle label={themeLabel} />
+                </header>
+            )
+        }
         <slot />
-        <footer class="a5-footer"><slot name="footer" /></footer>
+        {
+            hasFrame && (
+                <footer class="and5-footer">
+                    <slot name="footer" />
+                </footer>
+            )
+        }
     </body>
 </html>
 
 <style>
-    .a5-header {
+    .and5-header {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: var(--a5-space-2) var(--a5-space-3);
+        gap: var(--and5-space-2) var(--and5-space-3);
         box-sizing: border-box;
-        max-width: calc(var(--a5-width-text) + 2 * var(--a5-space-3));
+        max-width: calc(var(--and5-width-text) + 2 * var(--and5-space-3));
         margin: 0 auto;
-        padding: var(--a5-space-3);
-        border-bottom: 1px solid var(--a5-border);
+        padding: var(--and5-space-3);
+        border-bottom: 1px solid var(--and5-border);
     }
-    .a5-header__name {
+    .and5-header__name {
         margin-right: auto;
-        color: var(--a5-text);
+        color: var(--and5-text);
         font-weight: 700;
         text-decoration: none;
     }
-    .a5-header__nav {
+    .and5-header__nav {
         display: flex;
-        gap: var(--a5-space-3);
+        gap: var(--and5-space-3);
     }
-    .a5-header__nav a {
-        color: var(--a5-text-muted);
+    .and5-header__nav a {
+        color: var(--and5-text-muted);
         text-decoration: none;
     }
-    .a5-header__nav a:hover,
-    .a5-header__nav [aria-current] {
-        color: var(--a5-text);
+    .and5-header__nav a:hover,
+    .and5-header__nav [aria-current] {
+        color: var(--and5-text);
         text-decoration: underline;
-        text-decoration-color: var(--a5-accent);
+        text-decoration-color: var(--and5-accent);
         text-decoration-thickness: 2px;
         text-underline-offset: 0.35em;
     }
     /* Phone: name and theme button in the first line, navigation below. */
     @media (max-width: 30rem) {
-        .a5-header__nav {
+        .and5-header__nav {
             order: 1;
             width: 100%;
         }
     }
-    .a5-header a:focus-visible {
-        outline: 2px solid var(--a5-accent);
+    .and5-header a:focus-visible {
+        outline: 2px solid var(--and5-accent);
         outline-offset: 2px;
     }
-    .a5-footer {
+    .and5-footer {
         box-sizing: border-box;
-        max-width: calc(var(--a5-width-text) + 2 * var(--a5-space-3));
+        max-width: calc(var(--and5-width-text) + 2 * var(--and5-space-3));
         margin: 0 auto;
-        padding: var(--a5-space-3) var(--a5-space-3) var(--a5-space-5);
-        color: var(--a5-text-muted);
-        font-size: var(--a5-size-small);
+        padding: var(--and5-space-3) var(--and5-space-3) var(--and5-space-5);
+        color: var(--and5-text-muted);
+        font-size: var(--and5-size-small);
     }
 </style>

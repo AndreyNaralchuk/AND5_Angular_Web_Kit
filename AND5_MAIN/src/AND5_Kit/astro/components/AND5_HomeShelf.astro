@@ -1,0 +1,102 @@
+---
+// One shelf of the home page: the articles of one topic in a line that scrolls to the right.
+import { HOME_PICTURES, type HomeArticle, type HomePicture } from '@and5/astro/and5-home';
+import { formatDate } from '@and5/astro/seo';
+
+type Props = {
+    // Anchor of the shelf: the links of the side panel and of the picture go to "#<id>".
+    id: string;
+    title: string;
+    // Text after the title, for example "Articles: 4".
+    countText: string;
+    // Drawn picture for the articles without a thumbnail.
+    picture: HomePicture;
+    articles: HomeArticle[];
+    labels: { back: string; next: string; minutes: string };
+};
+
+const { id, title, countText, picture, articles, labels } = Astro.props;
+---
+
+<div class="and5-home__shelf" data-and5-shelf>
+    <div class="and5-home__shelf-head">
+        <h2 id={id}>{title}</h2>
+        <span class="and5-home__shelf-count">{countText}</span>
+        <div class="and5-home__shelf-nav">
+            <button type="button" data-and5-step="-1" aria-label={`${title}: ${labels.back}`} aria-controls={`${id}-row`}>&larr;</button>
+            <button type="button" data-and5-step="1" aria-label={`${title}: ${labels.next}`} aria-controls={`${id}-row`}>&rarr;</button>
+        </div>
+    </div>
+    <ul class="and5-home__shelf-row" id={`${id}-row`} aria-labelledby={id} tabindex="0">
+        {
+            articles.map((article) => (
+                <li class="and5-home__card" lang={article.lang}>
+                    <a href={article.href}>
+                        <span class="and5-home__picture">
+                            {/* Empty alt: the title under the picture is already the text of the link. */}
+                            {article.image !== undefined ? (
+                                <img
+                                    src={article.image.src}
+                                    width={article.image.width}
+                                    height={article.image.height}
+                                    alt=""
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            ) : (
+                                <svg
+                                    viewBox="0 0 400 300"
+                                    preserveAspectRatio="xMidYMid slice"
+                                    aria-hidden="true"
+                                    set:html={HOME_PICTURES[picture]}
+                                />
+                            )}
+                            <span class="and5-home__description">{article.description}</span>
+                        </span>
+                        <b>{article.title}</b>
+                        <span class="and5-home__info">
+                            <span class="and5-home__tags">
+                                {article.tags.map((tag) => (
+                                    <span>{tag}</span>
+                                ))}
+                            </span>
+                            <span class="and5-home__meta">
+                                {`${formatDate(article.date, article.lang, 'medium')}, ${article.minutes} ${labels.minutes}`}
+                            </span>
+                        </span>
+                    </a>
+                </li>
+            ))
+        }
+    </ul>
+</div>
+
+<script>
+    // One step is 90 % of the visible width. A button is off when there is nothing more in its direction.
+    for (const shelf of document.querySelectorAll('[data-and5-shelf]')) {
+        const row = shelf.querySelector('ul');
+        const buttons = shelf.querySelectorAll<HTMLButtonElement>('[data-and5-step]');
+
+        if (row === null) {
+            continue;
+        }
+
+        const update = () => {
+            for (const button of buttons) {
+                button.disabled =
+                    button.dataset.and5Step === '-1'
+                        ? row.scrollLeft <= 1
+                        : row.scrollLeft + row.clientWidth >= row.scrollWidth - 1;
+            }
+        };
+
+        for (const button of buttons) {
+            button.addEventListener('click', () => {
+                row.scrollBy({ left: Number(button.dataset.and5Step) * row.clientWidth * 0.9 });
+            });
+        }
+        row.addEventListener('scroll', update, { passive: true });
+        addEventListener('resize', update);
+        update();
+    }
+</script>

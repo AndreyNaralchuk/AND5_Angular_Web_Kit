@@ -6,54 +6,54 @@
     color-scheme: light dark;
 
     /* Surfaces and text */
-    --a5-bg: light-dark(#fbfcfe, #0e141f);
-    --a5-surface: light-dark(#f1f4f9, #172033);
-    --a5-border: light-dark(#d5dce8, #2c3a54);
-    --a5-text: light-dark(#17202f, #dfe6f2);
-    --a5-text-muted: light-dark(#556379, #9aa8bf);
+    --and5-bg: light-dark(#fbfcfe, #0e141f);
+    --and5-surface: light-dark(#f1f4f9, #172033);
+    --and5-border: light-dark(#d5dce8, #2c3a54);
+    --and5-text: light-dark(#17202f, #dfe6f2);
+    --and5-text-muted: light-dark(#556379, #9aa8bf);
 
     /* Actions */
-    --a5-accent: light-dark(#1d4ed8, #8ab4ff);
-    --a5-accent-strong: light-dark(#1e3a8a, #b9d2ff);
-    --a5-on-accent: light-dark(#ffffff, #0e141f);
+    --and5-accent: light-dark(#1d4ed8, #8ab4ff);
+    --and5-accent-strong: light-dark(#1e3a8a, #b9d2ff);
+    --and5-on-accent: light-dark(#ffffff, #0e141f);
 
     /* Messages */
-    --a5-note: light-dark(#1d4ed8, #8ab4ff);
-    --a5-tip: light-dark(#15803d, #6fd392);
-    --a5-important: light-dark(#7e22ce, #cf9bff);
-    --a5-warning: light-dark(#a15106, #f5b455);
-    --a5-caution: light-dark(#b91c1c, #ff9191);
+    --and5-note: light-dark(#1d4ed8, #8ab4ff);
+    --and5-tip: light-dark(#15803d, #6fd392);
+    --and5-important: light-dark(#7e22ce, #cf9bff);
+    --and5-warning: light-dark(#a15106, #f5b455);
+    --and5-caution: light-dark(#b91c1c, #ff9191);
 
     /* Syntax colors of code blocks */
-    --a5-code-bg: light-dark(#f1f4f9, #131b2b);
-    --a5-code-text: light-dark(#17202f, #dfe6f2);
-    --a5-code-keyword: light-dark(#7e22ce, #cf9bff);
-    --a5-code-string: light-dark(#15692f, #8fdca6);
-    --a5-code-constant: light-dark(#9a4a05, #f5b455);
-    --a5-code-function: light-dark(#1d4ed8, #8ab4ff);
-    --a5-code-comment: light-dark(#5b687d, #8c9ab1);
+    --and5-code-bg: light-dark(#f1f4f9, #131b2b);
+    --and5-code-text: light-dark(#17202f, #dfe6f2);
+    --and5-code-keyword: light-dark(#7e22ce, #cf9bff);
+    --and5-code-string: light-dark(#15692f, #8fdca6);
+    --and5-code-constant: light-dark(#9a4a05, #f5b455);
+    --and5-code-function: light-dark(#1d4ed8, #8ab4ff);
+    --and5-code-comment: light-dark(#5b687d, #8c9ab1);
 
     /* Fonts */
-    --a5-font-text: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
-    --a5-font-code: 'Cascadia Code', 'Cascadia Mono', Consolas, ui-monospace, Menlo, monospace;
-    --a5-size-small: 0.875rem;
-    --a5-size-text: 1.0625rem;
-    --a5-size-h3: 1.25rem;
-    --a5-size-h2: 1.5625rem;
-    --a5-size-h1: clamp(1.9rem, 1.4rem + 2.2vw, 2.6rem);
-    --a5-line-text: 1.65;
-    --a5-line-heading: 1.2;
+    --and5-font-text: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --and5-font-code: 'Cascadia Code', 'Cascadia Mono', Consolas, ui-monospace, Menlo, monospace;
+    --and5-size-small: 0.875rem;
+    --and5-size-text: 1.0625rem;
+    --and5-size-h3: 1.25rem;
+    --and5-size-h2: 1.5625rem;
+    --and5-size-h1: clamp(1.9rem, 1.4rem + 2.2vw, 2.6rem);
+    --and5-line-text: 1.65;
+    --and5-line-heading: 1.2;
 
     /* Distances */
-    --a5-space-1: 0.25rem;
-    --a5-space-2: 0.5rem;
-    --a5-space-3: 1rem;
-    --a5-space-4: 1.5rem;
-    --a5-space-5: 2.5rem;
-    --a5-space-6: 4rem;
-    --a5-radius: 6px;
-    --a5-width-text: 44rem;
-    --a5-width-page: 68rem;
+    --and5-space-1: 0.25rem;
+    --and5-space-2: 0.5rem;
+    --and5-space-3: 1rem;
+    --and5-space-4: 1.5rem;
+    --and5-space-5: 2.5rem;
+    --and5-space-6: 4rem;
+    --and5-radius: 6px;
+    --and5-width-text: 44rem;
+    --and5-width-page: 68rem;
 }
 
 :root[data-theme='light'] {

@@ -9,6 +9,8 @@ import { pathToFileURL } from 'node:url';
 import puppeteer, { type Browser, type Page } from 'puppeteer-core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { THEME_KEY } from '../../../md/src/page.ts';
+
 // ROOT is AND5_MAIN: tests/e2e -> demo -> AND5_Kit -> src -> AND5_MAIN.
 const ROOT = path.resolve(import.meta.dirname, '../../../../..');
 const DIST = path.join(ROOT, 'out/site');
@@ -131,24 +133,105 @@ describe('in the browser', () => {
         const { page, errors } = await open(base + '/blog/markdown-elements/');
         await page.waitForSelector('.mermaid svg');
 
-        expect(await page.$$eval('.a5-code__copy', (items) => items.length)).toBe(1);
+        expect(await page.$$eval('.and5-code__copy', (items) => items.length)).toBe(1);
         expect(errors).toEqual([]);
         await page.close();
     });
 
-    it('keeps the theme after a reload', async () => {
-        const { page } = await open(base + '/');
+    it.each(['/', '/blog/'])('keeps the theme after a reload: %s', async (address) => {
+        const { page } = await open(base + address);
         const theme = () => page.evaluate(() => document.documentElement.dataset['theme']);
         const color = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
         const before = await color();
-        await page.click('[data-a5-theme-toggle]');
+        await page.click('[data-and5-theme-toggle]');
         const chosen = await theme();
 
         expect(['light', 'dark']).toContain(chosen);
         expect(await color()).not.toBe(before);
+        // One key for the site and for the pages of the tool and5-md.
+        expect(await page.evaluate(() => ({ ...localStorage }))).toEqual({ [THEME_KEY]: chosen });
         await page.reload();
         expect(await theme()).toBe(chosen);
         await page.evaluate(() => localStorage.clear());
+        await page.close();
+    });
+
+    it('article: contents bar, own fonts, author under the quote', async () => {
+        const { page, errors } = await open(base + '/blog/markdown-elements/');
+        const title = () => page.$eval('.and5-toc__text', (item) => item.textContent);
+
+        expect(await title()).toBe('Contents');
+        await page.click('.and5-toc summary');
+        await page.click('.and5-toc a[href="#table"]');
+        await page.waitForFunction(() => document.querySelector('.and5-toc__text')?.textContent === 'Table', {
+            timeout: 5000,
+        });
+        expect(await page.$eval('.and5-toc', (item) => (item as HTMLDetailsElement).open)).toBe(false);
+        // The bar stays at the top of the window.
+        expect(await page.$eval('.and5-toc', (item) => Math.round(item.getBoundingClientRect().top))).toBe(0);
+        expect(await page.evaluate(() => document.fonts.check('16px Inter'))).toBe(true);
+        expect(await page.$$eval('main > :last-child', (items) => items.map((item) => item.className))).toEqual([
+            'and5-article__author',
+        ]);
+        expect(errors).toEqual([]);
+        await page.close();
+    });
+
+    it('home page: menu, side panel, shelves and links on the picture', async () => {
+        const { page, errors } = await open(base + '/');
+        const button = '.and5-home__drop-button';
+        const isOpen = () => page.$eval('.and5-home__drop-menu', (item) => getComputedStyle(item).display !== 'none');
+        const current = () =>
+            page.$$eval('.and5-home__side-link[aria-current]', (all) => all.map((a) => a.getAttribute('href')));
+
+        expect(await isOpen()).toBe(false);
+        await page.click(button);
+        expect(await isOpen()).toBe(true);
+        await page.keyboard.press('Escape');
+        expect(await isOpen()).toBe(false);
+        await page.click(button);
+        await page.click('h1');
+        expect(await isOpen()).toBe(false);
+
+        expect(await current()).toEqual(['#shelves']);
+        await page.click('.and5-home__side-link[href="#shelf-markdown"]');
+        // The page marks the topic in the event hashchange, a moment after the click.
+        await page.waitForSelector('.and5-home__side-link[href="#shelf-markdown"][aria-current]', { timeout: 5000 });
+        expect(await current()).toEqual(['#shelf-markdown']);
+
+        // Each link inside the page has its target.
+        const broken = await page.$$eval('a[href^="#"]', (links) =>
+            links
+                .map((link) => decodeURIComponent(link.getAttribute('href') ?? ''))
+                .filter((href) => document.getElementById(href.slice(1)) === null),
+        );
+        expect(broken).toEqual([]);
+        expect(await page.$$eval('.and5-home__hero rect', (items) => items.length)).toBe(3);
+        // Each shelf after the first one has the same distance.
+        expect(
+            await page.$$eval('.and5-home__shelf', (all) => all.map((shelf) => getComputedStyle(shelf).marginTop)),
+        ).toEqual(['0px', '56px', '56px', '56px', '56px']);
+        expect(errors).toEqual([]);
+        await page.close();
+    });
+
+    it('home page: the buttons scroll a shelf', async () => {
+        const { page } = await open(base + '/');
+        // The demo has few articles: the cards are copied so that the shelf is longer than the window.
+        await page.evaluate(() => {
+            const row = document.querySelector('.and5-home__shelf-row')!;
+            for (let i = 0; i < 9; i++) {
+                row.append(row.firstElementChild!.cloneNode(true));
+            }
+            dispatchEvent(new Event('resize'));
+        });
+        const states = () =>
+            page.$eval('.and5-home__shelf-nav', (nav) => [...nav.querySelectorAll('button')].map((b) => b.disabled));
+
+        expect(await states()).toEqual([true, false]);
+        await page.click('.and5-home__shelf-nav [data-and5-step="1"]');
+        await page.waitForFunction(() => document.querySelector('.and5-home__shelf-row')!.scrollLeft > 100);
+        await page.waitForSelector('.and5-home__shelf-nav [data-and5-step="-1"]:enabled', { timeout: 5000 });
         await page.close();
     });
 
@@ -168,16 +251,16 @@ describe('in the browser', () => {
         const { page } = await open(base + address);
         await page.waitForSelector('astro-island:not([ssr])');
         await page.click('and5-contact-form button');
-        await page.waitForSelector('#a5-contact-error-email');
+        await page.waitForSelector('#and5-contact-error-email');
         expect(await page.$$eval('and5-contact-form .error', (items) => items.length)).toBe(3);
 
-        await page.type('#a5-contact-name', 'Test');
-        await page.type('#a5-contact-email', 'test@example.com');
-        await page.type('#a5-contact-message', 'Hello');
+        await page.type('#and5-contact-name', 'Test');
+        await page.type('#and5-contact-email', 'test@example.com');
+        await page.type('#and5-contact-message', 'Hello');
         apiStatus = 500;
         await page.click('and5-contact-form button');
         await page.waitForSelector('and5-contact-form [role=alert]');
-        expect(await page.$eval('#a5-contact-message', (item) => (item as HTMLTextAreaElement).value)).toBe('Hello');
+        expect(await page.$eval('#and5-contact-message', (item) => (item as HTMLTextAreaElement).value)).toBe('Hello');
 
         apiStatus = 200;
         await page.click('and5-contact-form button');

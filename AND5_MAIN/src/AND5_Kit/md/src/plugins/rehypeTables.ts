@@ -12,7 +12,7 @@ export function rehypeTables() {
             parent.children[index] = {
                 type: 'element',
                 tagName: 'div',
-                properties: { className: ['a5-table'], tabIndex: 0 },
+                properties: { className: ['and5-table'], tabIndex: 0 },
                 children: [element],
             };
 

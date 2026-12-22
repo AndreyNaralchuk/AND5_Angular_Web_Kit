@@ -41,6 +41,7 @@ export function buildCanonicalUrl(pathname: string, site: URL): string {
 }
 
 // "2026-12-17" in the form of the language, always the same day in each time zone.
-export function formatDate(date: Date, lang: string): string {
-    return new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(date);
+// `medium` is the short form for cards: "Dec 17, 2026".
+export function formatDate(date: Date, lang: string, dateStyle: 'long' | 'medium' = 'long'): string {
+    return new Intl.DateTimeFormat(lang, { dateStyle, timeZone: 'UTC' }).format(date);
 }

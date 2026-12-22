@@ -8,6 +8,7 @@ export type Labels = Record<AlertKind, string> & {
     path: string;
     tags: string;
     minutes: string;
+    updated: string;
     // Copy button of a code block.
     copy: string;
     copied: string;
@@ -29,6 +30,7 @@ const ENGLISH: Labels = {
     path: 'Path to the article',
     tags: 'Tags',
     minutes: 'min read',
+    updated: 'updated',
     copy: 'Copy',
     copied: 'Copied',
     articles: 'Articles',
@@ -51,6 +53,7 @@ const LABELS: Record<string, Labels> = {
         path: 'Путь к статье',
         tags: 'Теги',
         minutes: 'мин чтения',
+        updated: 'обновлено',
         copy: 'Копировать',
         copied: 'Скопировано',
         articles: 'Статьи',
@@ -69,6 +72,7 @@ const LABELS: Record<string, Labels> = {
         path: 'Polku artikkeliin',
         tags: 'Tunnisteet',
         minutes: 'min lukuaika',
+        updated: 'päivitetty',
         copy: 'Kopioi',
         copied: 'Kopioitu',
         articles: 'Artikkelit',

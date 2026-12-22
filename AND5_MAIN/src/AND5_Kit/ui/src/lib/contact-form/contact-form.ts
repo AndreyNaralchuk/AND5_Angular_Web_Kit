@@ -51,29 +51,29 @@ const SEND_TIMEOUT_MS = 15000;
             <form novalidate (submit)="send($event)">
                 @for (field of fields; track field) {
                     <div class="field">
-                        <label [attr.for]="'a5-contact-' + field">{{ texts()[field] }}</label>
+                        <label [attr.for]="'and5-contact-' + field">{{ texts()[field] }}</label>
                         @if (field === 'message') {
                             <textarea
                                 rows="6"
-                                [id]="'a5-contact-' + field"
+                                [id]="'and5-contact-' + field"
                                 [value]="values().message"
                                 [attr.aria-invalid]="errorOf(field) !== ''"
-                                [attr.aria-describedby]="errorOf(field) !== '' ? 'a5-contact-error-' + field : null"
+                                [attr.aria-describedby]="errorOf(field) !== '' ? 'and5-contact-error-' + field : null"
                                 (input)="setValue(field, $event)"
                             ></textarea>
                         } @else {
                             <input
-                                [id]="'a5-contact-' + field"
+                                [id]="'and5-contact-' + field"
                                 [type]="field === 'email' ? 'email' : 'text'"
                                 [attr.autocomplete]="field"
                                 [value]="values()[field]"
                                 [attr.aria-invalid]="errorOf(field) !== ''"
-                                [attr.aria-describedby]="errorOf(field) !== '' ? 'a5-contact-error-' + field : null"
+                                [attr.aria-describedby]="errorOf(field) !== '' ? 'and5-contact-error-' + field : null"
                                 (input)="setValue(field, $event)"
                             />
                         }
                         @if (errorOf(field) !== '') {
-                            <p class="error" [id]="'a5-contact-error-' + field">{{ errorOf(field) }}</p>
+                            <p class="error" [id]="'and5-contact-error-' + field">{{ errorOf(field) }}</p>
                         }
                     </div>
                 }
@@ -92,39 +92,39 @@ const SEND_TIMEOUT_MS = 15000;
             max-width: 32rem;
         }
         .field {
-            margin-bottom: var(--a5-space-3);
+            margin-bottom: var(--and5-space-3);
         }
         label {
             display: block;
-            margin-bottom: var(--a5-space-1);
+            margin-bottom: var(--and5-space-1);
             font-weight: 600;
         }
         input,
         textarea {
             box-sizing: border-box;
             width: 100%;
-            padding: var(--a5-space-2);
-            border: 1px solid var(--a5-text-muted);
-            border-radius: var(--a5-radius);
-            background: var(--a5-bg);
-            color: var(--a5-text);
+            padding: var(--and5-space-2);
+            border: 1px solid var(--and5-text-muted);
+            border-radius: var(--and5-radius);
+            background: var(--and5-bg);
+            color: var(--and5-text);
             font: inherit;
         }
         [aria-invalid='true'] {
-            border-color: var(--a5-caution);
+            border-color: var(--and5-caution);
         }
         :is(input, textarea):focus-visible {
-            outline: 2px solid var(--a5-accent);
+            outline: 2px solid var(--and5-accent);
             outline-offset: 1px;
         }
         .error {
-            margin: var(--a5-space-1) 0 var(--a5-space-2);
-            color: var(--a5-caution);
-            font-size: var(--a5-size-small);
+            margin: var(--and5-space-1) 0 var(--and5-space-2);
+            color: var(--and5-caution);
+            font-size: var(--and5-size-small);
         }
         .message {
             margin: 0;
-            color: var(--a5-tip);
+            color: var(--and5-tip);
             font-weight: 600;
         }
     `,

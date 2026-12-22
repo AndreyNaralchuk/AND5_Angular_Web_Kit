@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" width="1344" height="756">
+    <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0.5" y2="1">
+            <stop offset="0" stop-color="#3f7f88" />
+            <stop offset="1" stop-color="#cfe3e6" />
+        </linearGradient>
+    </defs>
+    <rect width="1344" height="756" fill="url(#sky)" />
+    <path d="M0 610L1344 500V756H0z" fill="#101011" />
+    <path d="M120 640V250l170-60v440z" fill="#ffffff" />
+    <path d="M290 190l70 50v380l-70 10z" fill="#b9c3c5" />
+    <g fill="#0f2d33" fill-opacity="0.75" stroke="#ffffff" stroke-width="2">
+        <rect x="460" y="230" width="220" height="150" rx="6" />
+        <rect x="740" y="230" width="220" height="150" rx="6" />
+        <rect x="1020" y="230" width="220" height="150" rx="6" />
+    </g>
+    <g fill="#ffffff" font-family="Segoe UI, system-ui, sans-serif" font-size="34" text-anchor="middle">
+        <text x="570" y="317">Articles</text>
+        <text x="850" y="317">Packages</text>
+        <text x="1130" y="317">Contact</text>
+    </g>
+</svg>

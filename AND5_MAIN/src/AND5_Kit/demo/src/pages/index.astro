@@ -1,24 +1,99 @@
 ---
-import { selectArticles } from '@and5/astro/articles';
-import BaseLayout from '@and5/astro/layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
+import type { HomeArticle, HomePicture } from '@and5/astro/and5-home';
+import { listTags, selectArticles } from '@and5/astro/articles';
+import AND5_HomeContact from '@and5/astro/components/AND5_HomeContact.astro';
+import AND5_HomeHero from '@and5/astro/components/AND5_HomeHero.astro';
+import AND5_HomeProjects from '@and5/astro/components/AND5_HomeProjects.astro';
+import AND5_HomeShelf from '@and5/astro/components/AND5_HomeShelf.astro';
+import AND5_HomeLayout from '@and5/astro/layouts/AND5_HomeLayout.astro';
+import { type CollectionEntry, getCollection, render } from 'astro:content';
 
-import ArticleList from '../components/ArticleList.astro';
-import { NAVIGATION, SITE_NAME } from '../site';
+import { CONTACT_EMAIL, NAVIGATION, PROJECTS, SITE_NAME } from '../site';
 
-const articles = selectArticles(await getCollection('blog'), import.meta.env.DEV).slice(0, 5);
+const PICTURES: HomePicture[] = ['web', 'ai', 'cpp', 'video', 'php', 'seo', 'tools'];
+
+const articles = selectArticles(await getCollection('blog'), import.meta.env.DEV);
+const shelves = await Promise.all(
+    listTags(articles).map(async (tag) => ({
+        id: `shelf-${tag.slug}`,
+        title: tag.name,
+        articles: await Promise.all(tag.articles.map(buildCard)),
+    })),
+);
+
+async function buildCard(article: CollectionEntry<'blog'>): Promise<HomeArticle> {
+    const { remarkPluginFrontmatter } = await render(article);
+
+    return {
+        href: `/blog/${article.id}/`,
+        title: article.data.title,
+        description: article.data.description,
+        date: article.data.date,
+        lang: article.data.lang,
+        minutes: remarkPluginFrontmatter.and5?.readingMinutes ?? 1,
+        tags: article.data.tags,
+    };
+}
 ---
 
-<BaseLayout
+<AND5_HomeLayout
     title={SITE_NAME}
     description="Example site of the AND5 web framework: articles from Markdown, static HTML, one Angular island."
     siteName={SITE_NAME}
-    navigation={NAVIGATION}
+    heading={'Articles from Markdown,\nbuilt as static HTML'}
+    menu={[
+        ...NAVIGATION,
+        { label: 'Packages', items: PROJECTS.map((project) => ({ href: `#${project.id}`, label: project.title })) },
+    ]}
+    side={[
+        {
+            title: 'Topics',
+            links: [
+                { href: '#shelves', label: 'All topics', count: articles.length },
+                ...shelves.map((shelf) => ({ href: `#${shelf.id}`, label: shelf.title, count: shelf.articles.length })),
+            ],
+        },
+        { title: 'Packages', links: PROJECTS.map((project) => ({ href: `#${project.id}`, label: project.title })) },
+    ]}
+    footerLinks={NAVIGATION}
+    labels={{ menu: 'Parts of the site', profiles: 'Profiles', theme: 'Change theme' }}
 >
-    <main class="a5-article">
-        <h1>Articles from Markdown, built as static HTML</h1>
-        <p>This site shows each part of the framework: design tokens, the Markdown converter, layouts and an Angular form.</p>
-        <h2>Latest articles</h2>
-        <ArticleList articles={articles} />
-    </main>
-</BaseLayout>
+    <AND5_HomeHero
+        src="/and5-home-hero.svg"
+        alt="White building under a green sky. Three cards: Articles, Packages, Contact."
+        width={1344}
+        height={756}
+        spots={[
+            { href: '#shelves', label: 'Articles', x: 460, y: 230, width: 220, height: 150 },
+            { href: '#packages', label: 'Packages', x: 740, y: 230, width: 220, height: 150 },
+            { href: '#contact', label: 'Contact', x: 1020, y: 230, width: 220, height: 150 },
+        ]}
+    />
+    <section class="and5-home__section" id="shelves" aria-label="Articles by topic">
+        {
+            shelves.map((shelf, index) => (
+                <AND5_HomeShelf
+                    id={shelf.id}
+                    title={shelf.title}
+                    countText={`Articles: ${shelf.articles.length}`}
+                    picture={PICTURES[index % PICTURES.length]!}
+                    articles={shelf.articles}
+                    labels={{ back: 'back', next: 'next', minutes: 'min' }}
+                />
+            ))
+        }
+    </section>
+    <AND5_HomeProjects id="packages" title="Packages" projects={PROJECTS} />
+    <AND5_HomeContact
+        slot="contact"
+        title="Question or idea?"
+        text="Write a subject and a message."
+        email={CONTACT_EMAIL}
+        labels={{
+            subject: 'Subject',
+            message: 'Message',
+            send: 'Send',
+            opened: 'The message is open in your mail program.',
+        }}
+    />
+</AND5_HomeLayout>

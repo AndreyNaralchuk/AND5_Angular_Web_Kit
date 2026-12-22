@@ -55,8 +55,8 @@ describe('and5-md', () => {
         expect(read('out/README.html')).toContain('href="and5-article.css"');
         expect(read('out/docs/Часть 1.html')).toContain('href="../and5-article.css"');
         expect(read('out/docs/Часть 1.html')).toContain('href="../README.html"');
-        expect(read('out/and5-article.css')).toContain('--a5-accent');
-        expect(read('out/and5-article.css')).toContain('.a5-byline');
+        expect(read('out/and5-article.css')).toContain('--and5-accent');
+        expect(read('out/and5-article.css')).toContain('.and5-byline');
         expect(existsSync(path.join(root, 'out/fonts/Inter-normal-latin.woff2'))).toBe(true);
         expect(read('out/img/a.png')).toBe('png');
         expect(existsSync(path.join(root, 'out/not-linked.txt'))).toBe(false);
@@ -120,7 +120,7 @@ describe('and5-md', () => {
         runCli('a.md', 'out', '--site', 'https://example.com/', '--site-name', 'Example');
 
         expect(read('out/a.html')).toContain('<a href="https://example.com/#shelf-web">web</a>');
-        expect(read('out/a.html')).toMatch(/<footer class="a5-footer">[\s\S]*© \d{4} Example/);
+        expect(read('out/a.html')).toMatch(/<footer class="and5-footer">[\s\S]*© \d{4} Example/);
     });
 
     it('--check writes nothing', () => {

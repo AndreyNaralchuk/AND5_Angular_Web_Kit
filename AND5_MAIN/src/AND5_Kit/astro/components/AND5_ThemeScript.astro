@@ -1,0 +1,26 @@
+---
+// Applies the saved theme. Put it into <head>: before the first paint, so the page does not flash in the other theme.
+// Key in localStorage: "and5-theme" = "light" or "dark", no value = theme of the system.
+// The same key as in ThemeToggle.astro and in the pages of the tool and5-md (THEME_KEY in page.ts).
+---
+
+<script is:inline>
+    {
+        const apply = (theme) => {
+            if (theme === 'light' || theme === 'dark') {
+                document.documentElement.dataset.theme = theme;
+            } else {
+                delete document.documentElement.dataset.theme;
+            }
+        };
+        try {
+            apply(localStorage.getItem('and5-theme'));
+        } catch {}
+        // The theme was changed in another tab.
+        addEventListener('storage', (event) => {
+            if (event.key === 'and5-theme') {
+                apply(event.newValue);
+            }
+        });
+    }
+</script>

@@ -13,7 +13,7 @@ Short version: [README.md](../README.md). Architecture: [AND5_Angular_Web_Kit_Ar
 
 A web framework for static sites with articles. It has three packages: `@and5/md` (Markdown to HTML and the tool `and5-md`), `@and5/ui` (design tokens and Angular components) and `@and5/astro` (Astro configuration, layouts, SEO). The site gives the texts, the addresses and the pages.
 
-**Status: v0.1.0, the base works, not connected to andrey.fi yet.** 82 tests and 14 browser tests OK (2026-12-20). Details: [Status](#status).
+**Status: v0.2.0, the base works, not connected to andrey.fi yet.** 92 tests and 18 browser tests OK (2026-12-23). Details: [Status](#status).
 
 ---
 
@@ -50,6 +50,7 @@ A web framework for static sites with articles. It has three packages: `@and5/md
 - Layouts with canonical address, Open Graph, JSON-LD, `sitemap.xml`, RSS and a Pagefind index.
 - A page without an Angular component loads no JavaScript file.
 - Light and dark theme from one file of CSS variables.
+- Home page: menu, side panel, picture with links, shelves of articles, projects, contact block.
 
 ---
 
@@ -131,7 +132,7 @@ Result:
 <OUTPUT_FOLDER>\mermaid.min.js        only when a page has a diagram
 ```
 
-Page: contents bar at the top of the window (`--toc`), head (breadcrumbs, tags, title, author bar), text with a copy button in each code block, `description` as a big quote at the end, footer (only with `--site`). The page uses the theme that the user selected on the home page: `localStorage` key `and5-theme` = `light` or `dark`; no value = theme of the system.
+Page: contents bar at the top of the window (`--toc`), head (breadcrumbs, tags, title, author bar), text with a copy button in each code block, `description` as a big quote at the end with the author under it, footer (only with `--site`). The page uses the theme that the user selected on the home page: `localStorage` key `and5-theme` = `light` or `dark`; no value = theme of the system.
 
 Exit code: `0` all pages converted, `1` a page failed or a warning with `--strict`, `2` wrong arguments or input not found. A bad page does not stop the other pages.
 
@@ -152,17 +153,17 @@ Exit code: `0` all pages converted, `1` a page failed or a warning with `--stric
 | Markdown | HTML |
 |---|---|
 | `## Heading` | `<h2 id="heading">` by the GitHub rules, also for Russian text, with a link to itself |
-| `> [!NOTE]` and `TIP`, `IMPORTANT`, `WARNING`, `CAUTION` | `<div class="a5-alert a5-alert--note">` with a title in the language of the page |
-| Code block with a language | `<figure class="a5-code">`, colors as classes `a5-tk-...` |
+| `> [!NOTE]` and `TIP`, `IMPORTANT`, `WARNING`, `CAUTION` | `<div class="and5-alert and5-alert--note">` with a title in the language of the page |
+| Code block with a language | `<figure class="and5-code">`, colors as classes `and5-tk-...` |
 | ` ```ts title="api.ts" ` | The same with the title `<figcaption>` |
-| `mermaid` block | `<figure class="a5-diagram"><pre class="mermaid">`, the browser draws it |
-| Table | `<div class="a5-table"><table>`: a wide table scrolls in its own box |
+| `mermaid` block | `<figure class="and5-diagram"><pre class="mermaid">`, the browser draws it |
+| Table | `<div class="and5-table"><table>`: a wide table scrolls in its own box |
 | `- [x]`, `~~text~~`, `[^1]` | Task, deleted text, footnote |
 | `[text](other.md#part)` | `other.html#part` in the tool, `../other/#part` in the site |
 | `[text](https://...)` | The same link with `rel="noopener"` |
 | `![text](a.png)` | `<img>` with lazy loading from the second image on |
 | `<a id="part"></a>`, `<kbd>`, `<details>` and other safe HTML | Stays |
-| `<div class="a5-callout">` | Stays: a grey callout block |
+| `<div class="and5-callout">` | Stays: a grey callout block |
 | `<script>`, `<style>`, `<iframe>`, `<form>`, `onclick`, `style=`, `javascript:` | Removed with a warning |
 
 There are no `style` attributes in the HTML of an article. A strict `Content-Security-Policy` blocks such attributes.
@@ -211,12 +212,12 @@ lang: en
 | `title` | optional: else the first heading, else the file name | required, up to 110 characters | `<title>`, heading |
 | `description` | optional | required, up to 300 characters | Search engines, link preview, big quote at the end of the page |
 | `date` | optional | required | Date of the article, order in lists |
-| `updated` | optional | optional | Date of the change |
+| `updated` | optional | optional | Date of the change, in the author bar |
 | `tags` | optional | required, at least one | Tag pages |
 | `lang` | optional, `--lang` | required: `en`, `ru`, `fi` | `<html lang>`, texts of alerts |
 | `draft` | optional | optional | `true`: the page is not made |
-| `section`, `section_title` | optional | not used | Breadcrumbs "Blog / <section_title or section>" |
-| `author`, `author_role`, `author_initials` | optional | not used | Author bar under the title; initials else from `author` |
+| `section`, `section_title` | optional | optional | Breadcrumbs "Blog / <section_title or section>" |
+| `author`, `author_role`, `author_initials` | optional | optional, else the author of the site | Author bar under the title, the same circle, name and role under the big quote; initials else from `author` |
 
 In the site a wrong or missing field stops the build. In the tool a wrong field gives a warning, broken YAML gives `FAIL`.
 
@@ -230,12 +231,12 @@ Token: a named design value. All tokens are in `src\AND5_Kit\ui\styles\tokens.cs
 
 | Group | Variables |
 |---|---|
-| Surfaces and text | `--a5-bg`, `--a5-surface`, `--a5-border`, `--a5-text`, `--a5-text-muted` |
-| Actions | `--a5-accent`, `--a5-accent-strong`, `--a5-on-accent` |
-| Messages | `--a5-note`, `--a5-tip`, `--a5-important`, `--a5-warning`, `--a5-caution` |
-| Code | `--a5-code-bg`, `--a5-code-text`, `--a5-code-keyword`, `--a5-code-string`, ... |
-| Fonts | `--a5-font-text`, `--a5-font-code`, `--a5-size-...`, `--a5-line-...` |
-| Distances | `--a5-space-1` .. `--a5-space-6`, `--a5-radius`, `--a5-width-text`, `--a5-width-page` |
+| Surfaces and text | `--and5-bg`, `--and5-surface`, `--and5-border`, `--and5-text`, `--and5-text-muted` |
+| Actions | `--and5-accent`, `--and5-accent-strong`, `--and5-on-accent` |
+| Messages | `--and5-note`, `--and5-tip`, `--and5-important`, `--and5-warning`, `--and5-caution` |
+| Code | `--and5-code-bg`, `--and5-code-text`, `--and5-code-keyword`, `--and5-code-string`, ... |
+| Fonts | `--and5-font-text`, `--and5-font-code`, `--and5-size-...`, `--and5-line-...` |
+| Distances | `--and5-space-1` .. `--and5-space-6`, `--and5-radius`, `--and5-width-text`, `--and5-width-page` |
 
 Each color has a light and a dark value: `light-dark(#fbfcfe, #0e141f)`. The setting of the system selects one. `<html data-theme="dark">` overrides it.
 
@@ -243,7 +244,7 @@ A site changes a value in its own CSS file, after `tokens.css`:
 
 ```css
 :root {
-    --a5-accent: light-dark(#0f766e, #5eead4);
+    --and5-accent: light-dark(#0f766e, #5eead4);
 }
 ```
 
@@ -301,7 +302,7 @@ export const collections = {
 
 4. Copy `tsconfig.json`, `tsconfig.app.json` and the pages from `src\AND5_Kit\demo\src\pages\`. Change the names in `src\site.ts`.
 5. Put the icon of the site into `public\favicon.svg`.
-6. `npx astro build` makes the site in `dist\` of your site project. The demo writes it to `AND5_MAIN\out\site\`.
+6. `npx astro build` makes the site in `dist\` of your site project. The demo writes it to `AND5_MAIN\out\site\`. After an update of `@and5/md` use `npx astro build --force`: Astro keeps the ready HTML of the articles in `.astro\` and does not see a new converter.
 
 | Option of `defineAnd5Site` | Default | Meaning |
 |---|---|---|
@@ -313,8 +314,8 @@ export const collections = {
 | Part | Import | Use |
 |---|---|---|
 | `BaseLayout.astro` | `@and5/astro/layouts/BaseLayout.astro` | Frame of each page: `<head>`, header, footer |
-| `ArticleLayout.astro` | `@and5/astro/layouts/ArticleLayout.astro` | Page of an article |
-| `selectArticles`, `listTags`, `getTagSlug` | `@and5/astro/articles` | Articles without drafts, tag pages |
+| `ArticleLayout.astro` | `@and5/astro/layouts/ArticleLayout.astro` | Page of an article, see [Article page](#article-page) |
+| `AND5_HomeLayout.astro` | `@and5/astro/layouts/AND5_HomeLayout.astro` | Home page, see [Home page](#home-page) || `selectArticles`, `listTags`, `getTagSlug` | `@and5/astro/articles` | Articles without drafts, tag pages |
 | `ArticleSchema` | `@and5/astro/schema` | Fields of an article |
 | `buildArticleJsonLd`, `formatDate`, ... | `@and5/astro/seo` | JSON-LD, dates, addresses |
 
@@ -333,13 +334,52 @@ import { And5ContactForm } from '@and5/ui/contact-form';
 
 Inside an article the same works in `index.mdx`. Use `.mdx` only for an article with a component: an `.mdx` file is code, it is not cleaned.
 
+<a id="article-page"></a>
+
+### Article page
+
+`ArticleLayout.astro` has the same design as a page of `and5-md`: contents bar, breadcrumbs, tags, title, author bar, text, `description` as a big quote with the author, footer. `@and5/md` makes this HTML for both. The page has no header of the site: the breadcrumbs and the footer lead back.
+
+| Prop | Default | Use |
+|---|---|---|
+| `article`, `headings`, `pluginData` | required | Results of `getCollection` and `render` |
+| `siteName`, `navigation` | required | Footer |
+| `author`, `authorRole` | `author` is required | For articles without `author` and `author_role` |
+| `homePath`, `blogPath` | `/`, `/blog/` | Links of the author and of the breadcrumbs |
+| `tagsPath` | no links | Folder of the tag pages, for example `/tags/` |
+| `sectionPath` | no link | Start of the address of a section, for example `/#shelf-` |
+
+<a id="home-page"></a>
+
+### Home page
+
+Example: `src\AND5_Kit\demo\src\pages\index.astro`. All texts, links and pictures are props.
+
+| Part | Import | Use |
+|---|---|---|
+| `AND5_HomeLayout.astro` | `@and5/astro/layouts/...` | Frame: menu, profiles, theme button, side panel, heading, footer. Slots: default, `contact`, `head` |
+| `AND5_HomeHero.astro` | `@and5/astro/components/...` | Main picture. `spots`: links on it, in pixels of the picture |
+| `AND5_HomeShelf.astro` | `@and5/astro/components/...` | Articles of one topic in a line that scrolls. No thumbnail: a drawn picture `ai`, `video`, `cpp`, `seo`, `web`, `php` or `tools` |
+| `AND5_HomeProjects.astro` | `@and5/astro/components/...` | List of projects |
+| `AND5_HomeContact.astro` | `@and5/astro/components/...` | Subject and message. Opens the mail program, needs no server |
+| `HomeArticle`, `HomeProject`, ... | `@and5/astro/and5-home` | Types of the data |
+| `and5-home.css` | `@and5/astro/styles/and5-home.css` | The style, the layout loads it. All rules are inside `.and5-home` |
+
+Put the shelves into `<section class="and5-home__section">`: it gives the distances.
+
+The home page has its own values for `--and5-bg`, `--and5-text` and other tokens. A site changes them with the selector `.and5-home`, not `:root`.
+
+Theme: all pages use the `localStorage` key `and5-theme`. `AND5_ThemeScript.astro` applies it, `ThemeToggle.astro` saves it.
+
+Names: new files, classes and keys have the prefix `AND5_` or `and5-`.
+
 <a id="site-dependencies"></a>
 
 ### Dependencies of a site
 
 | Package | Version |
 |---|---|
-| `@and5/md`, `@and5/ui`, `@and5/astro` | Files `and5-...-0.1.0.tgz`, all three |
+| `@and5/md`, `@and5/ui`, `@and5/astro` | Files `and5-...-0.2.0.tgz`, all three |
 | `astro` | 7.5.2 |
 | `@angular/animations`, `common`, `compiler`, `compiler-cli`, `core`, `language-service`, `platform-browser`, `platform-server` | 22.3.3 |
 | `@angular/build` | 22.3.2 |
@@ -409,6 +449,7 @@ AND5_Angular_Web_Kit\                      git root = AND5_ROOT
     │       │   └── src\lib\<component>\   Angular components
     │       ├── astro\
     │       │   ├── src\                   configuration, article fields, SEO, Pagefind
+    │       │   ├── styles\and5-home.css   style of the home page
     │       │   └── layouts\, components\  Astro files
     │       └── demo\                      example site, tests\e2e\ browser tests
     ├── tools\                             build-ts, link-out, release, check_docs
@@ -536,7 +577,7 @@ stateDiagram-v2
 | `src\AND5_Kit\md\tests\cli.test.ts` | The built tool: files, exit codes, drafts, broken links |
 | `src\AND5_Kit\astro\src\AND5_Kit\astro.test.ts` | Article fields, drafts, tags, JSON-LD |
 | `tests\parity.test.ts` | The tool and Astro give the same HTML |
-| `src\AND5_Kit\demo\tests\e2e\demo.test.ts` | Diagram, theme, form, width of a phone, no draft in the build |
+| `src\AND5_Kit\demo\tests\e2e\demo.test.ts` | Home page, article page, diagram, theme, form, width of a phone, no draft in the build |
 
 A new Markdown case:
 
@@ -576,9 +617,13 @@ Measured in the demo (gzip):
 
 | Page | HTML | JavaScript files |
 |---|---|---|
-| List or article without a component and without a diagram | 1.7 to 2.7 KB | 0 |
-| Page with the Angular form | 4.6 KB | 58 KB |
-| Article with a Mermaid diagram | 3.0 KB | 116 KB at the start, more for the diagram type |
+| List | 1.9 to 2.3 KB | 0 |
+| Home page | 4.8 KB | 0 |
+| Article without a component and without a diagram | 4.2 KB | 0 |
+| Page with the Angular form | 5.1 to 5.9 KB | 57 KB |
+| Article with a Mermaid flowchart | 4.6 KB | 187 KB in total |
+
+An article also loads its fonts: 71 to 149 KB, one time for the site.
 
 ### Known limits
 

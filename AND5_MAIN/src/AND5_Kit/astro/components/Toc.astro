@@ -1,6 +1,7 @@
 ---
-// Table of contents of an article: headings of level 2 and 3.
-import { getLabels } from '@and5/md';
+// Contents bar of an article: headings of level 2 and 3. The HTML and the script come from @and5/md, as in the tool and5-md.
+import { hideFromSearch } from '@and5/astro/and5-article';
+import { getTocScript, renderToc } from '@and5/md';
 
 type Props = {
     headings: { depth: number; slug: string; text: string }[];
@@ -8,21 +9,18 @@ type Props = {
 };
 
 const { headings, lang } = Astro.props;
-const items = headings.filter((item) => (item.depth === 2 || item.depth === 3) && item.slug !== 'footnote-label');
-const title = getLabels(lang).contents;
+const html = renderToc(
+    headings.filter((item) => item.slug !== 'footnote-label'),
+    lang,
+);
 ---
 
 {
-    items.length > 1 && (
-        <nav class="a5-toc" aria-label={title}>
-            <p class="a5-toc__title">{title}</p>
-            <ul>
-                {items.map((item) => (
-                    <li class:list={['a5-toc__item', `a5-toc__item--${item.depth}`]}>
-                        <a href={`#${item.slug}`}>{item.text}</a>
-                    </li>
-                ))}
-            </ul>
-        </nav>
+    html !== '' && (
+        <>
+            <Fragment set:html={hideFromSearch(html)} />
+            {/* type="module": it runs when the complete page is read, the headings come after this script. */}
+            <script is:inline type="module" set:html={getTocScript(lang)} />
+        </>
     )
 }

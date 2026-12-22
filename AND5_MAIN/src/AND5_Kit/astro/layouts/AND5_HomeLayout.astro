@@ -1,0 +1,171 @@
+---
+// Home page of a site: top line with the menu, side panel, heading, content, contact block, footer.
+// Default slot: picture, shelves, projects. Slot "contact": block over the full width. Slot "head": more for <head>.
+import '@and5/md/styles/tokens.css';
+import '@and5/astro/styles/and5-home.css';
+
+import type { HomeLink, HomeMenuItem, HomeSideGroup } from '@and5/astro/and5-home';
+import AND5_ThemeScript from '@and5/astro/components/AND5_ThemeScript.astro';
+import Seo from '@and5/astro/components/Seo.astro';
+import ThemeToggle from '@and5/astro/components/ThemeToggle.astro';
+
+type Props = {
+    title: string;
+    description: string;
+    siteName: string;
+    // Heading of the page (h1). "\n" makes a new line.
+    heading: string;
+    menu: HomeMenuItem[];
+    // Links to profiles on other sites.
+    profiles?: HomeLink[];
+    // First group: topics. The link of the address (#...) is marked, else the first link. The last group is at the bottom.
+    side: HomeSideGroup[];
+    footerLinks: HomeLink[];
+    labels: { menu: string; profiles: string; theme: string };
+    lang?: string;
+    jsonLd?: Record<string, unknown>;
+};
+
+const { lang = 'en', heading, menu, profiles = [], side, footerLinks, labels, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <!-- Each site has its own file public/favicon.svg. -->
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <Seo {...seo} />
+        <slot name="head" />
+        <AND5_ThemeScript />
+    </head>
+    <body class="and5-home">
+        <header class="and5-home__top">
+            <nav class="and5-home__menu" aria-label={labels.menu}>
+                {
+                    menu.map((item, index) =>
+                        'items' in item ? (
+                            <div class="and5-home__drop">
+                                <button
+                                    class="and5-home__drop-button"
+                                    type="button"
+                                    aria-expanded="false"
+                                    aria-controls={`and5-home-menu-${index}`}
+                                >
+                                    {item.label}
+                                </button>
+                                <ul class="and5-home__drop-menu" id={`and5-home-menu-${index}`}>
+                                    {item.items.map((link) => (
+                                        <li>
+                                            <a href={link.href}>{link.label}</a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ) : (
+                            <a class="and5-home__link" href={item.href}>
+                                {item.label}
+                            </a>
+                        ),
+                    )
+                }
+            </nav>
+            {
+                profiles.length > 0 && (
+                    <nav class="and5-home__profiles" aria-label={labels.profiles}>
+                        {profiles.map((link) => (
+                            <a class="and5-home__link" href={link.href} rel="me">
+                                {link.label}
+                            </a>
+                        ))}
+                    </nav>
+                )
+            }
+            <ThemeToggle label={labels.theme} isText />
+        </header>
+        <div class="and5-home__page">
+            <aside class="and5-home__side">
+                <div class="and5-home__side-inner">
+                    {
+                        side.map((group, groupIndex) => (
+                            <nav class="and5-home__side-group" aria-labelledby={`and5-home-side-${groupIndex}`}>
+                                <h2 class="and5-home__side-title" id={`and5-home-side-${groupIndex}`}>
+                                    {group.title}
+                                </h2>
+                                <ul>
+                                    {group.links.map((link, index) => (
+                                        <li>
+                                            <a
+                                                class="and5-home__side-link"
+                                                href={link.href}
+                                                aria-current={groupIndex === 0 && index === 0 ? 'true' : undefined}
+                                            >
+                                                <b>{link.label}</b>
+                                                {link.count !== undefined && <span>{link.count}</span>}
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </nav>
+                        ))
+                    }
+                </div>
+            </aside>
+            <main class="and5-home__main">
+                <h1 class="and5-home__intro">{heading}</h1>
+                <slot />
+            </main>
+        </div>
+        <slot name="contact" />
+        <footer class="and5-home__footer">
+            {footerLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+            <span>© {new Date().getFullYear()} {seo.siteName}</span>
+        </footer>
+    </body>
+</html>
+
+<script>
+    // Lists of the menu: a click opens and closes, only one is open. Escape, a click outside and a selected link close.
+    const buttons = [...document.querySelectorAll('.and5-home__drop-button')];
+    const openOnly = (selected?: Element) => {
+        for (const button of buttons) {
+            button.setAttribute('aria-expanded', String(button === selected));
+        }
+    };
+    const findOpen = () => buttons.find((button) => button.getAttribute('aria-expanded') === 'true');
+
+    document.addEventListener('click', (event) => {
+        const target = event.target as Element;
+        const button = target.closest('.and5-home__drop-button');
+
+        if (button !== null) {
+            openOnly(button === findOpen() ? undefined : button);
+        } else if (target.closest('a') !== null || target.closest('.and5-home__drop-menu') === null) {
+            openOnly();
+        }
+    });
+    document.addEventListener('keydown', (event) => {
+        const button = findOpen();
+
+        if (event.key === 'Escape' && button instanceof HTMLElement) {
+            openOnly();
+            button.focus();
+        }
+    });
+
+    // Side panel: the topic of the address is the current one.
+    const topics = [...document.querySelectorAll<HTMLAnchorElement>('.and5-home__side-group:first-child a')];
+    const markTopic = () => {
+        const current = topics.find((link) => link.hash !== '' && link.hash === location.hash) ?? topics[0];
+
+        for (const link of topics) {
+            link.toggleAttribute('aria-current', link === current);
+            if (link === current) {
+                link.setAttribute('aria-current', 'true');
+            }
+        }
+    };
+    addEventListener('hashchange', markTopic);
+    markTopic();
+</script>

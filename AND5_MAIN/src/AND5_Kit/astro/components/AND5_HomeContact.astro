@@ -1,0 +1,56 @@
+---
+// Dark contact block of the home page. No server: the button opens the mail program with a ready message.
+// For a form that sends to a server use <And5ContactForm> of @and5/ui.
+type Props = {
+    id?: string;
+    title: string;
+    text: string;
+    email: string;
+    // `opened`: shown for 5 seconds after the click. The page does not know whether the user sends the message.
+    labels: { subject: string; message: string; send: string; opened: string };
+};
+
+const { id = 'contact', title, text, email, labels } = Astro.props;
+---
+
+<section class="and5-home__contact" id={id}>
+    <div>
+        <h2>{title}</h2>
+        <p>{text}</p>
+    </div>
+    <form action={`mailto:${email}`} method="post" enctype="text/plain" data-and5-contact data-opened={labels.opened}>
+        <label>
+            {labels.subject}
+            <input name="subject" type="text" required maxlength="150" autocomplete="off" />
+        </label>
+        <label>
+            {labels.message}
+            <textarea name="message" required rows="4" maxlength="5000"></textarea>
+        </label>
+        <div class="and5-home__contact-send">
+            <button type="submit" title={email}>{labels.send}</button>
+            <span class="and5-home__contact-status" role="status"></span>
+        </div>
+    </form>
+</section>
+
+<script>
+    for (const form of document.querySelectorAll<HTMLFormElement>('[data-and5-contact]')) {
+        const status = form.querySelector('[role=status]');
+        let timer = 0;
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const data = new FormData(form);
+            const read = (name: string) => encodeURIComponent(String(data.get(name)).trim());
+            location.href = `${form.action}?subject=${read('subject')}&body=${read('message')}`;
+            form.reset();
+
+            if (status !== null) {
+                status.textContent = form.dataset.opened ?? '';
+                clearTimeout(timer);
+                timer = window.setTimeout(() => (status.textContent = ''), 5000);
+            }
+        });
+    }
+</script>

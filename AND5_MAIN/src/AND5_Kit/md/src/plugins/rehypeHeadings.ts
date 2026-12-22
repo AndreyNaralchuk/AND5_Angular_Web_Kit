@@ -50,7 +50,7 @@ export function rehypeHeadings(options: { lang: string }) {
                 heading.children.push({
                     type: 'element',
                     tagName: 'a',
-                    properties: { className: ['a5-anchor'], href: '#' + slug, ariaHidden: 'true', tabIndex: -1 },
+                    properties: { className: ['and5-anchor'], href: '#' + slug, ariaHidden: 'true', tabIndex: -1 },
                     children: [],
                 });
             }

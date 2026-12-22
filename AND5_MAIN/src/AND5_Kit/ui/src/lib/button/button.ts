@@ -10,24 +10,24 @@ export type And5ButtonKind = 'primary' | 'secondary';
     template: '<ng-content />',
     styles: `
         :host {
-            padding: var(--a5-space-2) var(--a5-space-3);
-            border: 1px solid var(--a5-accent);
-            border-radius: var(--a5-radius);
-            background: var(--a5-accent);
-            color: var(--a5-on-accent);
-            font: 600 1rem / 1.4 var(--a5-font-text);
+            padding: var(--and5-space-2) var(--and5-space-3);
+            border: 1px solid var(--and5-accent);
+            border-radius: var(--and5-radius);
+            background: var(--and5-accent);
+            color: var(--and5-on-accent);
+            font: 600 1rem / 1.4 var(--and5-font-text);
             cursor: pointer;
         }
         :host([data-kind='secondary']) {
             background: transparent;
-            color: var(--a5-accent);
+            color: var(--and5-accent);
         }
         :host(:hover:not(:disabled)) {
-            border-color: var(--a5-accent-strong);
+            border-color: var(--and5-accent-strong);
             text-decoration: underline;
         }
         :host(:focus-visible) {
-            outline: 2px solid var(--a5-accent);
+            outline: 2px solid var(--and5-accent);
             outline-offset: 2px;
         }
         :host(:disabled) {

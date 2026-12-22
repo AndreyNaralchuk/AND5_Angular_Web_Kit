@@ -4,6 +4,8 @@ description: Each element that the converter knows, on one page.
 date: 2026-12-17
 tags: [markdown, demo]
 lang: en
+section: markdown
+section_title: Markdown
 ---
 
 This page shows each element. The text is in **bold**, *italic*, ~~deleted~~ and `code`. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to copy.

@@ -1,6 +1,6 @@
 # AND5 Angular Web Kit: architecture v1
 
-> **Status:** the base is implemented (v0.1.0), the component plan is ahead
+> **Status:** the base is implemented (v0.2.0), the component plan is ahead
 > **Date:** 2026-12-20 (layout: AWC stage style)
 > **Scope of v1:** design, Markdown → HTML, build of a static site. The first site is `andrey.fi`.
 > **Based on:**
@@ -81,7 +81,7 @@ Who uses it:
 |---|---|---|
 | `@and5/ui` | `tokens.css`, Angular components | Angular (`peerDependencies`) |
 | `@and5/md` | remark and rehype plugins, HTML page, tool, `article.css` | unified, Shiki, Mermaid |
-| `@and5/astro` | `defineAnd5Site`, article schema, layouts, SEO, Pagefind | `@and5/md`, Astro, Angular |
+| `@and5/astro` | `defineAnd5Site`, article schema, layouts, home page with `and5-home.css`, SEO, Pagefind | `@and5/md`, Astro, Angular |
 | `and5-demo` | Example site | all three |
 
 Rules:
@@ -97,7 +97,7 @@ Rules:
 |---|---|---|---|
 | 1 | Astro processor `unified()` | Sätteri, the default processor of Astro 7 | Own remark and rehype plugins work in Astro and in the tool. This is the official setting `markdown.processor` |
 | 2 | Own call of `unified` in the tool | `createMarkdownProcessor` from Astro | The Astro engine replaces local images with the internal mark `__ASTRO_IMAGE_`. Outside of Astro such an image is broken |
-| 3 | Code colors are classes `a5-tk-...` | `style` attributes from Shiki | A strict `Content-Security-Policy` blocks `style` attributes. The themes change in one CSS file |
+| 3 | Code colors are classes `and5-tk-...` | `style` attributes from Shiki | A strict `Content-Security-Policy` blocks `style` attributes. The themes change in one CSS file |
 | 4 | HTML in an article is cleaned by default | Trust in the complete text | An AI agent will be able to write drafts (`TECH_STACK.md`, section 8) |
 | 5 | Mermaid draws in the browser | SVG at build time | SVG at build time needs a browser on the PC. The library is loaded only on pages with a diagram |
 | 6 | Plain CSS with variables | Tailwind CSS | The converter makes the HTML of an article: it has no Tailwind classes. No additional build |
@@ -176,11 +176,11 @@ The plugins give their result through `file.data.and5`. Astro gives the page the
 
 ## 6. Design
 
-- One level of tokens: the variables `--a5-...` are named by purpose, not by color.
+- One level of tokens: the variables `--and5-...` are named by purpose, not by color.
 - The light and the dark value stand side by side: `light-dark(...)`. A second color table is not necessary.
-- Classes have the prefix `a5-`, as in Prompts Manager.
-- System fonts: no font downloads and no requests to servers of other companies.
-- `article.css` sets the look of the converter HTML. It is the same on the site and in the files of the tool.
+- Classes have the prefix `and5-`, as in Prompts Manager. New names have the prefix `and5-` or `AND5_` (owner decision, 2026-12-23).
+- Articles use Inter and Fragment Mono from the site itself, the other pages use system fonts. No requests to servers of other companies.
+- `article.css` and `article-head.css` set the look of an article. `@and5/md` also makes the HTML around the text (`renderArticleHead`, `renderToc`, `renderArticleEnd`). So an article looks the same on the site and in the files of the tool.
 - The styles of the Angular components are in the components and take values only from the tokens.
 
 > [!NOTE]
@@ -212,7 +212,8 @@ out\site\blog\<slug>\index.html       the result (demo; your site: its own outpu
 | Script on the page | When |
 |---|---|
 | Theme before the first drawing, theme button | Always, inside the HTML |
-| Button "Copy" | Only an article, inside the HTML |
+| Contents bar, button "Copy" | Only an article, inside the HTML |
+| Menu, side panel, shelves, contact block | Only the home page, inside the HTML |
 | Mermaid | Only an article with a diagram |
 | Angular | Only a page with an island |
 

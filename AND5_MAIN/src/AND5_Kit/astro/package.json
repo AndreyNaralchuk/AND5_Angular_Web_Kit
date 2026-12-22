@@ -1,6 +1,6 @@
 {
     "name": "@and5/astro",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Astro part of the AND5 web framework: site configuration, article schema, layouts, SEO",
     "license": "MIT",
     "type": "module",
@@ -11,6 +11,14 @@
         ".": {
             "types": "./index.d.ts",
             "default": "./index.js"
+        },
+        "./and5-article": {
+            "types": "./and5-article.d.ts",
+            "default": "./and5-article.js"
+        },
+        "./and5-home": {
+            "types": "./and5-home.d.ts",
+            "default": "./and5-home.js"
         },
         "./articles": {
             "types": "./articles.d.ts",
@@ -25,14 +33,15 @@
             "default": "./seo.js"
         },
         "./layouts/*": "./layouts/*",
-        "./components/*": "./components/*"
+        "./components/*": "./components/*",
+        "./styles/*": "./styles/*"
     },
     "scripts": {
         "build": "node ../../../tools/build-ts.mjs"
     },
     "dependencies": {
         "@analogjs/astro-angular": "3.2.0",
-        "@and5/md": "0.1.0",
+        "@and5/md": "0.2.0",
         "@astrojs/markdown-remark": "7.4.0",
         "@astrojs/mdx": "8.2.0",
         "@astrojs/sitemap": "3.7.8",

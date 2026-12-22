@@ -13,27 +13,27 @@ import type { VFile } from 'vfile';
 import { addWarning, getReport } from '../report.ts';
 
 const PLAIN_LANGUAGES = ['', 'text', 'txt', 'plain', 'plaintext'];
-const THEME = createCssVariablesTheme({ name: 'and5', variablePrefix: '--a5-', fontStyle: true });
+const THEME = createCssVariablesTheme({ name: 'and5', variablePrefix: '--and5-', fontStyle: true });
 
-// Shiki writes the color as style="color:var(--a5-token-keyword)". Classes are used instead:
+// Shiki writes the color as style="color:var(--and5-token-keyword)". Classes are used instead:
 // a strict Content-Security-Policy blocks style attributes.
 const STYLE_TO_CLASS: ShikiTransformer = {
     name: 'and5-style-to-class',
     span(span) {
         const style = String(span.properties['style'] ?? '');
-        const token = /--a5-token-([a-z-]+)/.exec(style)?.[1];
+        const token = /--and5-token-([a-z-]+)/.exec(style)?.[1];
         const classNames: string[] = [];
 
         if (token !== undefined) {
-            classNames.push('a5-tk-' + token);
+            classNames.push('and5-tk-' + token);
         }
 
         if (/font-style:\s*italic/.test(style)) {
-            classNames.push('a5-tk-italic');
+            classNames.push('and5-tk-italic');
         }
 
         if (/font-weight:\s*bold/.test(style)) {
-            classNames.push('a5-tk-bold');
+            classNames.push('and5-tk-bold');
         }
 
         span.properties = classNames.length === 0 ? {} : { className: classNames };
@@ -50,7 +50,7 @@ type CodeBlock = {
 //--------------------------------------------------------------------
 //  rehypeCode / 2026-12-17 / ANa
 //--------------------------------------------------------------------
-// Colors code blocks at build time (Shiki, classes a5-tk-...). "mermaid" blocks become <pre class="mermaid">:
+// Colors code blocks at build time (Shiki, classes and5-tk-...). "mermaid" blocks become <pre class="mermaid">:
 // the browser draws them. An unknown language gives a warning and plain text.
 export function rehypeCode() {
     return async (tree: Root, file: VFile): Promise<void> => {
@@ -69,11 +69,11 @@ export function rehypeCode() {
                 const diagram = makeElement('pre', { className: ['mermaid'] }, [{ type: 'text', value: block.text }]);
 
                 getReport(file).hasMermaid = true;
-                replaceWithFigure(block.pre, { className: ['a5-diagram'] }, [diagram]);
+                replaceWithFigure(block.pre, { className: ['and5-diagram'] }, [diagram]);
             } else {
                 replaceWithFigure(
                     block.pre,
-                    { className: ['a5-code'], dataLang: block.lang === '' ? 'text' : block.lang },
+                    { className: ['and5-code'], dataLang: block.lang === '' ? 'text' : block.lang },
                     await renderCode(block, file),
                 );
             }
@@ -114,7 +114,7 @@ async function renderCode(block: CodeBlock, file: VFile): Promise<ElementContent
 
     if (block.title !== '') {
         const title: ElementContent = { type: 'text', value: block.title };
-        content.unshift(makeElement('figcaption', { className: ['a5-code__title'] }, [title]));
+        content.unshift(makeElement('figcaption', { className: ['and5-code__title'] }, [title]));
     }
 
     return content;

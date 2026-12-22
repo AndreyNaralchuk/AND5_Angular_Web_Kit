@@ -16,7 +16,7 @@ const { tag } = Astro.props;
 ---
 
 <BaseLayout title={`Tag: ${tag.name}`} description={`Articles with the tag ${tag.name}.`} siteName={SITE_NAME} navigation={NAVIGATION}>
-    <main class="a5-article">
+    <main class="and5-article">
         <h1>Tag: {tag.name}</h1>
         <ArticleList articles={tag.articles} />
     </main>

@@ -10,7 +10,7 @@ const MARKER_PATTERN = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*(\r?\n|$
 //--------------------------------------------------------------------
 //  remarkAlerts / 2026-12-17 / ANa
 //--------------------------------------------------------------------
-// GitHub alerts: a quote with "[!NOTE]" in its first line becomes <div class="a5-alert a5-alert--note">.
+// GitHub alerts: a quote with "[!NOTE]" in its first line becomes <div class="and5-alert and5-alert--note">.
 // The marker must be alone in the line, as on GitHub. Otherwise the quote stays a quote.
 export function remarkAlerts(options: { lang: string }) {
     return (tree: Root, file: VFile): void => {
@@ -45,12 +45,12 @@ export function remarkAlerts(options: { lang: string }) {
 
             quote.children.unshift({
                 type: 'paragraph',
-                data: { hProperties: { className: ['a5-alert__title'] } },
+                data: { hProperties: { className: ['and5-alert__title'] } },
                 children: [{ type: 'text', value: labels[kind] }],
             });
             quote.data = {
                 hName: 'div',
-                hProperties: { className: ['a5-alert', 'a5-alert--' + kind], role: 'note' },
+                hProperties: { className: ['and5-alert', 'and5-alert--' + kind], role: 'note' },
             };
         });
     };

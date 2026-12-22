@@ -18,6 +18,25 @@ export type PageOptions = {
     siteName?: string;
 };
 
+// Addresses for the parts around the text. '' = the text without a link.
+export type PageLinks = {
+    blog: string;
+    author: string;
+    section: (name: string) => string;
+    tag: (name: string) => string;
+};
+
+export type ArticleHeadData = {
+    frontMatter: FrontMatter;
+    // Text of the title. '' = no <h1>: the text has its own one.
+    title: string;
+    // The <h1> of the text, ready HTML. It is used instead of `title`.
+    titleHtml?: string;
+    readingMinutes: number;
+    lang: string;
+    links: PageLinks;
+};
+
 const ARROW =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const FIRST_H1 = /<h1\b[^>]*>[\s\S]*?<\/h1>\n?/;
@@ -38,7 +57,7 @@ const THEME_SCRIPT = `{
 //  renderPage / 2026-12-17 / ANa
 //--------------------------------------------------------------------
 // A complete HTML file around the article. It works from the disk, without a server and without a network.
-// Order: contents bar, head (breadcrumbs, tags, title, author bar), text, description as a big quote, footer of the site.
+// Order: contents bar, head (breadcrumbs, tags, title, author bar), text, description as a big quote with the author, footer.
 export function renderPage(result: MdResult, options: PageOptions): string {
     const { frontMatter } = result;
     const lang = frontMatter.lang ?? options.lang;
@@ -60,17 +79,21 @@ export function renderPage(result: MdResult, options: PageOptions): string {
     const hasOwnTitle = result.headings.some((heading) => heading.depth === 1);
     const ownTitle = hasOwnTitle ? (FIRST_H1.exec(result.html)?.[0].trim() ?? '') : '';
     const html = ownTitle === '' ? result.html : result.html.replace(FIRST_H1, '');
-    const title = ownTitle === '' ? `<h1>${escapeHtml(result.title)}</h1>` : ownTitle;
+    const links = getSiteLinks(site);
+    const pageHead = renderArticleHead({
+        frontMatter,
+        title: result.title,
+        titleHtml: ownTitle,
+        readingMinutes: result.readingMinutes,
+        lang,
+        links,
+    });
     const toc = options.hasToc ? renderToc(result.headings, lang) : '';
-    // The main thought of the article (description): a big quote at the end, after the footnotes.
-    const lead =
-        frontMatter.description === undefined
-            ? ''
-            : `<p class="a5-article__lead">${escapeHtml(frontMatter.description)}</p>`;
-    const hasCode = html.includes('class="a5-code"');
+
+    const hasCode = html.includes('class="and5-code"');
     const scripts = [
-        ...(toc === '' ? [] : [`<script>\n${tocScript(labels)}\n</script>`]),
-        ...(hasCode ? [`<script>\n${copyScript(labels)}\n</script>`] : []),
+        ...(toc === '' ? [] : [`<script>\n${getTocScript(lang)}\n</script>`]),
+        ...(hasCode ? [`<script>\n${getCopyScript(lang)}\n</script>`] : []),
         ...(result.hasMermaid && options.mermaidHref !== ''
             ? [
                   `<script src="${escapeHtml(options.mermaidHref)}"></script>`,
@@ -86,8 +109,8 @@ export function renderPage(result: MdResult, options: PageOptions): string {
         ...head,
         '</head>',
         '<body>',
-        '<main class="a5-article">',
-        ...[toc, renderHead(result, title, labels, lang, site), html, lead].filter((part) => part !== ''),
+        '<main class="and5-article">',
+        ...[toc, pageHead, html, renderArticleEnd(frontMatter, links)].filter((part) => part !== ''),
         '</main>',
         ...(site === '' ? [] : [renderFooter(labels, site, options.siteName ?? '')]),
         ...scripts,
@@ -113,14 +136,14 @@ export function renderToc(headings: MdHeading[], lang: string): string {
         const text = item.depth === 2 ? String(++number).padStart(2, '0') : '';
 
         return (
-            `<li class="a5-toc__item a5-toc__item--${item.depth}"><a href="#${escapeHtml(item.slug)}">` +
-            `<span class="a5-toc__num">${text}</span>${escapeHtml(item.text)}</a></li>`
+            `<li class="and5-toc__item and5-toc__item--${item.depth}"><a href="#${escapeHtml(item.slug)}">` +
+            `<span class="and5-toc__num">${text}</span>${escapeHtml(item.text)}</a></li>`
         );
     });
 
     return [
-        '<details class="a5-toc">',
-        `<summary class="a5-toc__title"><span class="a5-toc__label"><span class="a5-toc__num" hidden></span><span class="a5-toc__text">${title}</span></span>${ARROW}</summary>`,
+        '<details class="and5-toc">',
+        `<summary class="and5-toc__title"><span class="and5-toc__label"><span class="and5-toc__num" hidden></span><span class="and5-toc__text">${title}</span></span>${ARROW}</summary>`,
         `<nav aria-label="${title}">`,
         '<ul>',
         ...lines,
@@ -134,79 +157,125 @@ export function escapeHtml(text: string): string {
     return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function renderHead(result: MdResult, title: string, labels: Labels, lang: string, site: string): string {
+// Breadcrumbs, tags, title, author bar. Also for ArticleLayout.astro of @and5/astro.
+export function renderArticleHead(data: ArticleHeadData): string {
+    const { frontMatter, title, titleHtml = '', links } = data;
+    const heading = title === '' ? '' : `<h1>${escapeHtml(title)}</h1>`;
+
     return [
-        '<header class="a5-article__head">',
-        renderTop(result.frontMatter, labels, site),
-        title,
-        renderByline(result, labels, lang, site),
+        '<header class="and5-article__head">',
+        renderTop(frontMatter, getLabels(data.lang), links),
+        titleHtml === '' ? heading : titleHtml,
+        renderByline(data),
         '</header>',
     ]
         .filter((part) => part !== '')
         .join('\n');
 }
 
+// The main thought of the article (description) as a big quote with the author, after the footnotes.
+export function renderArticleEnd(frontMatter: FrontMatter, links: PageLinks): string {
+    return frontMatter.description === undefined
+        ? ''
+        : `<p class="and5-article__lead">${escapeHtml(frontMatter.description)}</p>` +
+              renderLeadAuthor(frontMatter, links);
+}
+
+// Addresses on the home page of the site. '' = no links.
+function getSiteLinks(site: string): PageLinks {
+    const find = (hash: string): string => (site === '' ? '' : site + hash);
+
+    return {
+        blog: find('#shelves'),
+        author: site,
+        section: (name) => find('#shelf-' + slug(name)),
+        tag: (name) => find('#shelf-' + slug(name)),
+    };
+}
+
 // Breadcrumbs "Blog / <section>" at the left, tags at the right. '' without section and tags.
-function renderTop(frontMatter: FrontMatter, labels: Labels, site: string): string {
+function renderTop(frontMatter: FrontMatter, labels: Labels, links: PageLinks): string {
     const parts: string[] = [];
 
     if (frontMatter.section !== undefined) {
         const section = frontMatter.sectionTitle ?? frontMatter.section;
         parts.push(
-            '<div class="a5-article__where">',
-            `<nav class="a5-crumbs" aria-label="${escapeHtml(labels.path)}">` +
-                link(site, '#shelves', labels.blog, '') +
+            '<div class="and5-article__where">',
+            `<nav class="and5-crumbs" aria-label="${escapeHtml(labels.path)}">` +
+                link(links.blog, labels.blog, '') +
                 '<span aria-hidden="true">/</span>' +
-                link(site, '#shelf-' + slug(frontMatter.section), section, '') +
+                link(links.section(frontMatter.section), section, '') +
                 '</nav>',
             '</div>',
         );
     }
 
     if (frontMatter.tags.length > 0) {
-        const tags = frontMatter.tags.map((tag) => `<li>${link(site, '#shelf-' + slug(tag), tag, '')}</li>`);
-        parts.push(`<ul class="a5-tags" aria-label="${escapeHtml(labels.tags)}">`, ...tags, '</ul>');
+        const tags = frontMatter.tags.map((tag) => `<li>${link(links.tag(tag), tag, '')}</li>`);
+        parts.push(`<ul class="and5-tags" aria-label="${escapeHtml(labels.tags)}">`, ...tags, '</ul>');
     }
 
-    return parts.length === 0 ? '' : ['<div class="a5-article__top">', ...parts, '</div>'].join('\n');
+    return parts.length === 0 ? '' : ['<div class="and5-article__top">', ...parts, '</div>'].join('\n');
+}
+
+// Circle with the initials of the author: in the author bar and under the big quote.
+function renderAvatar(author: string, initials = getInitials(author)): string {
+    return `<span class="and5-byline__avatar" aria-hidden="true">${escapeHtml(initials)}</span>`;
+}
+
+// Circle, name and role, centred under the big quote. '' without an author.
+function renderLeadAuthor(frontMatter: FrontMatter, links: PageLinks): string {
+    const { author, authorInitials, authorRole } = frontMatter;
+
+    if (author === undefined) {
+        return '';
+    }
+
+    const role = authorRole === undefined ? '' : `<p class="and5-byline__role">${escapeHtml(authorRole)}</p>\n`;
+
+    return (
+        `\n<div class="and5-article__author">\n${renderAvatar(author, authorInitials)}\n` +
+        `${link(links.author, author, 'and5-byline__name')}\n${role}</div>`
+    );
 }
 
 // Author at the left (circle with initials, name, role), date and reading time at the right. '' without both.
-function renderByline(result: MdResult, labels: Labels, lang: string, site: string): string {
-    const { frontMatter } = result;
+function renderByline({ frontMatter, readingMinutes, lang, links }: ArticleHeadData): string {
+    const labels = getLabels(lang);
     const author = frontMatter.author;
 
     if (author === undefined && frontMatter.date === undefined) {
         return '';
     }
 
-    const lines = ['<div class="a5-byline">'];
+    const lines = ['<div class="and5-byline">'];
 
     if (author !== undefined) {
-        const initials = frontMatter.authorInitials ?? getInitials(author);
         lines.push(
-            '<div class="a5-byline__author">',
-            `<span class="a5-byline__avatar" aria-hidden="true">${escapeHtml(initials)}</span>`,
-            '<div class="a5-byline__who">',
-            link(site, '', author, 'a5-byline__name'),
+            '<div class="and5-byline__author">',
+            renderAvatar(author, frontMatter.authorInitials),
+            '<div class="and5-byline__who">',
+            link(links.author, author, 'and5-byline__name'),
             ...(frontMatter.authorRole === undefined
                 ? []
-                : [`<p class="a5-byline__role">${escapeHtml(frontMatter.authorRole)}</p>`]),
+                : [`<p class="and5-byline__role">${escapeHtml(frontMatter.authorRole)}</p>`]),
             '</div>',
             '</div>',
         );
     }
 
-    const minutes = `<span>${result.readingMinutes} ${escapeHtml(labels.minutes)}</span>`;
+    const minutes = `<span>${readingMinutes} ${escapeHtml(labels.minutes)}</span>`;
 
     if (frontMatter.date === undefined) {
-        lines.push(`<p class="a5-byline__meta">${minutes}</p>`);
+        lines.push(`<p class="and5-byline__meta">${minutes}</p>`);
     } else {
-        const day = frontMatter.date.slice(0, 10);
-        lines.push(
-            `<p class="a5-byline__meta"><time datetime="${day}">${escapeHtml(formatDay(day, lang))}</time>` +
-                `<span class="a5-byline__dot" aria-hidden="true">·</span>${minutes}</p>`,
-        );
+        const times = [renderDay(frontMatter.date, lang)];
+
+        if (frontMatter.updated !== undefined) {
+            times.push(`<span>${escapeHtml(labels.updated)} ${renderDay(frontMatter.updated, lang)}</span>`);
+        }
+        const dot = '<span class="and5-byline__dot" aria-hidden="true">·</span>';
+        lines.push(`<p class="and5-byline__meta">${[...times, minutes].join(dot)}</p>`);
     }
     lines.push('</div>');
 
@@ -217,22 +286,22 @@ function renderFooter(labels: Labels, site: string, siteName: string): string {
     const copyright = `© ${new Date().getUTCFullYear()}${siteName === '' ? '' : ' ' + siteName}`;
 
     return [
-        '<footer class="a5-footer">',
-        link(site, '#shelves', labels.articles, ''),
-        link(site, '#projects', labels.projects, ''),
-        link(site, '', labels.search, ''),
+        '<footer class="and5-footer">',
+        link(site + '#shelves', labels.articles, ''),
+        link(site + '#projects', labels.projects, ''),
+        link(site, labels.search, ''),
         `<span>${escapeHtml(copyright)}</span>`,
         '</footer>',
     ].join('\n');
 }
 
-// A link to the site, or the same text in a <span> when the site is not known.
-function link(site: string, hash: string, text: string, className: string): string {
+// A link, or the same text in a <span> when there is no address.
+function link(href: string, text: string, className: string): string {
     const attribute = className === '' ? '' : ` class="${className}"`;
 
-    return site === ''
+    return href === ''
         ? `<span${attribute}>${escapeHtml(text)}</span>`
-        : `<a${attribute} href="${escapeHtml(site + hash)}">${escapeHtml(text)}</a>`;
+        : `<a${attribute} href="${escapeHtml(href)}">${escapeHtml(text)}</a>`;
 }
 
 // "Андрей Наральчук" -> "АН". Letters, not UTF-16 parts.
@@ -244,6 +313,12 @@ function getInitials(name: string): string {
         .map((word) => [...word][0] ?? '')
         .join('')
         .toUpperCase();
+}
+
+function renderDay(date: string, lang: string): string {
+    const day = date.slice(0, 10);
+
+    return `<time datetime="${day}">${escapeHtml(formatDay(day, lang))}</time>`;
 }
 
 // "2026-12-12" -> "12 дек. 2026 г." (ru), "Dec 12, 2026" (en). An unknown language gives the date as it is.
@@ -262,22 +337,24 @@ function formatDay(day: string, lang: string): string {
 
 // Contents bar: the current section in the bar (aria-current in the list), a line of the read part of the article,
 // a click on an item closes the list.
-function tocScript(labels: Labels): string {
+export function getTocScript(lang: string): string {
+    const labels = getLabels(lang);
+
     return `{
-  const toc = document.querySelector('.a5-toc');
-  const article = document.querySelector('.a5-article');
+  const toc = document.querySelector('.and5-toc');
+  const article = document.querySelector('.and5-article');
   const links = [...toc.querySelectorAll('nav a')];
   const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
-  const titleNum = toc.querySelector('summary .a5-toc__num');
-  const titleText = toc.querySelector('summary .a5-toc__text');
+  const titleNum = toc.querySelector('summary .and5-toc__num');
+  const titleText = toc.querySelector('summary .and5-toc__text');
   const progress = document.createElement('div');
-  progress.className = 'a5-toc__progress';
+  progress.className = 'and5-toc__progress';
   progress.setAttribute('aria-hidden', 'true');
   // In <summary>: a closed <details> does not draw its other content.
   toc.querySelector('summary').append(progress);
   // A subsection has no number: the number of the section above it.
   let lastNum = '';
-  const nums = links.map((a) => (lastNum = a.querySelector('.a5-toc__num').textContent || lastNum));
+  const nums = links.map((a) => (lastNum = a.querySelector('.and5-toc__num').textContent || lastNum));
   let shown = -2;
   const update = () => {
     // A section is current when its heading is above one third of the window.
@@ -306,17 +383,19 @@ function tocScript(labels: Labels): string {
 }`;
 }
 
-// "Copy" button in each code block, the same as CodeCopy.astro of @and5/astro. No Clipboard API: no button.
-function copyScript(labels: Labels): string {
+// "Copy" button in each code block. No Clipboard API: no button.
+export function getCopyScript(lang: string): string {
+    const labels = getLabels(lang);
+
     return `if (navigator.clipboard !== undefined) {
   const copy = ${JSON.stringify(labels.copy)};
   const copied = ${JSON.stringify(labels.copied)};
   const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
   const done = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
-  for (const figure of document.querySelectorAll('.a5-code')) {
+  for (const figure of document.querySelectorAll('.and5-code')) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'a5-code__copy';
+    button.className = 'and5-code__copy';
     const show = (svg, text) => { button.innerHTML = svg + '<span aria-live="polite">' + text + '</span>'; };
     show(icon, copy);
     let timer = 0;

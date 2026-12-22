@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { buildArticleParts } from './and5-article.ts';
 import { getTagSlug, listTags, selectArticles } from './articles.ts';
 import { ArticleSchema } from './schema.ts';
 import { buildArticleJsonLd, buildCanonicalUrl, formatDate, serializeJsonLd } from './seo.ts';
@@ -48,6 +49,40 @@ it('listTags joins the spellings of one tag and keeps C, C# and C++ apart', () =
         'open-source': 1,
     });
     expect(getTagSlug('демо')).toBe('демо');
+});
+
+describe('buildArticleParts', () => {
+    const links = { blog: '/blog/', author: '/', section: () => '', tag: (name: string) => `/tags/${name}/` };
+    const build = (data: object, hasTitle = true) =>
+        buildArticleParts({
+            article: ArticleSchema.parse({ ...ARTICLE, ...data }),
+            author: 'Site Author',
+            authorRole: 'Role',
+            readingMinutes: 3,
+            hasTitle,
+            links,
+        });
+
+    it('shows the fields of the article and hides the repeated parts from the search', () => {
+        const { head, end } = build({ title: 'A <b>', section: 's', section_title: 'Section', updated: '2026-12-18' });
+
+        expect(head).toContain('<h1>A &lt;b&gt;</h1>');
+        expect(head).toContain('<a href="/blog/">Блог</a><span aria-hidden="true">/</span><span>Section</span>');
+        expect(head).toContain('<li><a href="/tags/a/">a</a></li>');
+        expect(head).toContain('<div data-pagefind-ignore class="and5-byline">');
+        expect(head).toContain('<span>обновлено <time datetime="2026-12-18">');
+        expect(head).toContain('<span>3 мин чтения</span>');
+        expect(end).toContain('<p class="and5-article__lead">D</p>');
+        expect(end).toContain('<a class="and5-byline__name" href="/">Site Author</a>');
+    });
+
+    it('the author of the article wins, an own title of the text is not repeated', () => {
+        const { head } = build({ author: 'Guest Writer', author_role: 'Guest' }, false);
+
+        expect(head).toContain('>GW</span>');
+        expect(head).toContain('<p class="and5-byline__role">Guest</p>');
+        expect(head).not.toContain('<h1>');
+    });
 });
 
 describe('SEO data', () => {

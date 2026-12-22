@@ -1,21 +1,32 @@
 ---
 // Light / dark button. A small script without Angular: it is on each page.
+// Key in localStorage: "and5-theme". AND5_ThemeScript.astro reads it.
 type Props = {
     label: string;
+    // Button with text for the home page (style in and5-home.css), not the icon.
+    isText?: boolean;
 };
 
-const { label } = Astro.props;
+const { label, isText = false } = Astro.props;
 ---
 
-<button type="button" class="a5-theme-toggle" aria-label={label} title={label} data-a5-theme-toggle>
-    <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-        <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
-        <path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"></path>
-    </svg>
-</button>
+{
+    isText ? (
+        <button type="button" class="and5-home__theme" data-and5-theme-toggle>
+            {label}
+        </button>
+    ) : (
+        <button type="button" class="and5-theme-toggle" aria-label={label} title={label} data-and5-theme-toggle>
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor" />
+            </svg>
+        </button>
+    )
+}
 
 <script>
-    for (const button of document.querySelectorAll('[data-a5-theme-toggle]')) {
+    for (const button of document.querySelectorAll('[data-and5-theme-toggle]')) {
         button.addEventListener('click', () => {
             const root = document.documentElement;
             const isDark =
@@ -26,7 +37,7 @@ const { label } = Astro.props;
             root.dataset.theme = isDark ? 'light' : 'dark';
 
             try {
-                localStorage.setItem('a5-theme', root.dataset.theme);
+                localStorage.setItem('and5-theme', root.dataset.theme);
             } catch {
                 // Storage is blocked: the choice works for this page only.
             }
@@ -35,22 +46,22 @@ const { label } = Astro.props;
 </script>
 
 <style>
-    .a5-theme-toggle {
+    .and5-theme-toggle {
         display: grid;
         place-items: center;
         width: 2.5rem;
         height: 2.5rem;
         padding: 0;
         border: 0;
-        border-radius: var(--a5-radius);
+        border-radius: var(--and5-radius);
         background: none;
-        color: var(--a5-text);
+        color: var(--and5-text);
         cursor: pointer;
     }
-    .a5-theme-toggle:hover {
-        background: var(--a5-surface);
+    .and5-theme-toggle:hover {
+        background: var(--and5-surface);
     }
-    .a5-theme-toggle:focus-visible {
-        outline: 2px solid var(--a5-accent);
+    .and5-theme-toggle:focus-visible {
+        outline: 2px solid var(--and5-accent);
     }
 </style>

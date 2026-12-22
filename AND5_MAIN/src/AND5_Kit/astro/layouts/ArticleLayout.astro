@@ -1,12 +1,18 @@
 ---
-// Page of one article: title, date, contents, text, JSON-LD. The scripts are added only when the article needs them.
+// Page of one article, the same design as the pages of the tool and5-md: contents bar, head (breadcrumbs, tags, title,
+// author bar), text, description as a big quote with the author, footer with the links of the site.
+// The scripts are added only when the article needs them.
+import { buildArticleParts } from '@and5/astro/and5-article';
+import { getTagSlug } from '@and5/astro/articles';
 import CodeCopy from '@and5/astro/components/CodeCopy.astro';
 import Diagrams from '@and5/astro/components/Diagrams.astro';
 import Toc from '@and5/astro/components/Toc.astro';
 import BaseLayout from '@and5/astro/layouts/BaseLayout.astro';
 import type { ArticleData } from '@and5/astro/schema';
-import { getTagSlug } from '@and5/astro/articles';
-import { buildArticleJsonLd, buildCanonicalUrl, formatDate } from '@and5/astro/seo';
+import { buildArticleJsonLd, buildCanonicalUrl } from '@and5/astro/seo';
+
+// After BaseLayout: it overrides tokens.css and article.css.
+import '@and5/md/styles/article-head.css';
 
 type Props = {
     article: ArticleData;
@@ -14,25 +20,50 @@ type Props = {
     // `remarkPluginFrontmatter` from render(entry): the numbers of @and5/md.
     pluginData: Record<string, any>;
     siteName: string;
+    // Author of the site: for articles without `author` in the front matter.
     author: string;
+    authorRole?: string;
+    // Links of the footer.
     navigation: { href: string; label: string }[];
+    homePath?: string;
+    // Page with all articles, for the breadcrumbs.
+    blogPath?: string;
     // Folder of the tag pages: "/tags/". '' = no links, the site has no tag pages.
     tagsPath?: string;
+    // Start of the address of a section: "/#shelf-" gives "/#shelf-<section>". '' = no link.
+    sectionPath?: string;
 };
 
-const LABELS = {
-    en: { updated: 'updated', minutes: 'min read', copy: 'Copy', copied: 'Copied' },
-    ru: { updated: 'обновлено', minutes: 'мин чтения', copy: 'Копировать', copied: 'Скопировано' },
-    fi: { updated: 'päivitetty', minutes: 'min lukuaika', copy: 'Kopioi', copied: 'Kopioitu' },
-};
-
-const { article, headings, pluginData, siteName, author, navigation, tagsPath = '' } = Astro.props;
-const labels = LABELS[article.lang];
+const {
+    article,
+    headings,
+    pluginData,
+    siteName,
+    author,
+    authorRole,
+    navigation,
+    homePath = '/',
+    blogPath = '/blog/',
+    tagsPath = '',
+    sectionPath = '',
+} = Astro.props;
 const statistics = pluginData.and5 ?? { readingMinutes: 1, hasMermaid: false };
-const hasOwnTitle = headings.some((item) => item.depth === 1);
+const parts = buildArticleParts({
+    article,
+    author,
+    authorRole,
+    readingMinutes: statistics.readingMinutes,
+    hasTitle: !headings.some((item) => item.depth === 1),
+    links: {
+        blog: blogPath,
+        author: homePath,
+        section: (name) => (sectionPath === '' ? '' : sectionPath + getTagSlug(name)),
+        tag: (name) => (tagsPath === '' ? '' : `${tagsPath}${getTagSlug(name)}/`),
+    },
+});
 const jsonLd = buildArticleJsonLd({
     ...article,
-    author,
+    author: article.author ?? author,
     url: buildCanonicalUrl(Astro.url.pathname, Astro.site ?? Astro.url),
 });
 ---
@@ -46,47 +77,18 @@ const jsonLd = buildArticleJsonLd({
     isIndexed={!article.draft}
     siteName={siteName}
     navigation={navigation}
+    hasFrame={false}
 >
-    <main class="a5-article" data-pagefind-body>
-        {!hasOwnTitle && <h1>{article.title}</h1>}
-        <p class="a5-article__meta" data-pagefind-ignore>
-            <time datetime={article.date.toISOString().slice(0, 10)}>{formatDate(article.date, article.lang)}</time>
-            {
-                article.updated !== undefined && (
-                    <span>
-                        , {labels.updated} {formatDate(article.updated, article.lang)}
-                    </span>
-                )
-            }
-            {`, ${statistics.readingMinutes} ${labels.minutes}`}
-        </p>
-        <div data-pagefind-ignore><Toc headings={headings} lang={article.lang} /></div>
+    <main class="and5-article" data-pagefind-body>
+        <Toc headings={headings} lang={article.lang} />
+        <Fragment set:html={parts.head} />
         <slot />
-        {
-            tagsPath !== '' && (
-                <ul class="tags" data-pagefind-ignore>
-                    {article.tags.map((tag) => (
-                        <li>
-                            <a href={`${tagsPath}${getTagSlug(tag)}/`}>{tag}</a>
-                        </li>
-                    ))}
-                </ul>
-            )
-        }
+        <Fragment set:html={parts.end} />
     </main>
-    <CodeCopy label={labels.copy} doneLabel={labels.copied} />
+    <footer class="and5-footer">
+        {navigation.map((item) => <a href={item.href}>{item.label}</a>)}
+        <a href={homePath}>© {new Date().getFullYear()} {siteName}</a>
+    </footer>
+    <CodeCopy lang={article.lang} />
     {statistics.hasMermaid && <Diagrams />}
 </BaseLayout>
-
-<style>
-    :global(.a5-article) .tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--a5-space-2) var(--a5-space-3);
-        margin: var(--a5-space-5) 0 0;
-        padding: var(--a5-space-3) 0 0;
-        border-top: 1px solid var(--a5-border);
-        list-style: none;
-        font-size: var(--a5-size-small);
-    }
-</style>

@@ -1,0 +1,653 @@
+/* Style of the home page: AND5_HomeLayout.astro and the AND5_Home... components.
+   Source: design of andrey.fi, docs\design\homepage_sketch.html. Comes after tokens.css.
+   All rules are inside .and5-home (the class of <body>): the other pages of the site do not change.
+   Order: values, base, top line, page and side panel, picture, shelves, projects, contact, footer, narrow screens. */
+
+/* The home page has its own values for the tokens: pure white and black, thin lines. */
+.and5-home {
+    --and5-bg: light-dark(#ffffff, #0f0f10);
+    --and5-surface: light-dark(#f1f2f3, #1d1d1f);
+    --and5-border: light-dark(#d9dbdd, #333336);
+    --and5-text: light-dark(#000000, #f4f4f4);
+    --and5-text-muted: light-dark(#5b5b5f, #a9a9ae);
+    --and5-font-text: Montserrat, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+    --and5-home-font-head: Inter, 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+    --and5-home-dark: #28282a;
+    --and5-home-gutter: clamp(16px, 4vw, 56px);
+    --and5-home-side: 248px;
+    --and5-home-top: 104px;
+
+    margin: 0;
+    background: var(--and5-bg);
+    color: var(--and5-text);
+    font: 350 16px / 1.8 var(--and5-font-text);
+    overflow-x: clip;
+}
+
+:root:has(> .and5-home) {
+    scroll-padding-top: 24px;
+}
+
+/* Base. :where() has no weight: each class below overrides it. */
+:where(.and5-home, .and5-home *) {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+:where(.and5-home a) {
+    color: inherit;
+    text-decoration: none;
+}
+
+:where(.and5-home :focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
+
+:where(.and5-home :is(h1, h2, h3, p, ul)) {
+    margin: 0;
+    padding: 0;
+}
+
+:where(.and5-home ul) {
+    list-style: none;
+}
+
+:where(.and5-home :is(h1, h2, h3)) {
+    font-family: var(--and5-home-font-head);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+:where(.and5-home h1) {
+    font-size: clamp(30px, 4.6vw, 45px);
+    line-height: 1.2;
+}
+
+:where(.and5-home h2) {
+    font-size: clamp(30px, 3.3vw, 45px);
+    line-height: 1.3;
+}
+
+:where(.and5-home h3) {
+    font-size: clamp(21px, 1.9vw, 26px);
+    line-height: 1.35;
+}
+
+.and5-home__meta {
+    color: var(--and5-text-muted);
+    font-size: 14px;
+}
+
+/* Top line: menu, profiles, theme button. All at the right. */
+.and5-home__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px 22px;
+    padding: 30px var(--and5-home-gutter);
+}
+
+.and5-home__menu,
+.and5-home__profiles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px 20px;
+}
+
+.and5-home__profiles {
+    padding-left: 22px;
+    border-left: 1px solid var(--and5-border);
+    color: var(--and5-text-muted);
+}
+
+.and5-home__link {
+    padding-bottom: 3px;
+    border-bottom: 1px solid transparent;
+}
+
+.and5-home__link:hover {
+    border-color: currentColor;
+}
+
+.and5-home__drop {
+    position: relative;
+}
+
+.and5-home__drop-button {
+    padding: 0 0 3px;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.and5-home__drop-button::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin: 0 2px 3px 8px;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg);
+    transition: transform 0.15s;
+}
+
+.and5-home__drop-button:hover,
+.and5-home__drop-button[aria-expanded='true'] {
+    border-color: currentColor;
+}
+
+.and5-home__drop-button[aria-expanded='true']::after {
+    transform: translateY(3px) rotate(-135deg);
+}
+
+.and5-home__drop-menu {
+    display: none;
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 12px);
+    left: -18px;
+    min-width: 260px;
+    padding: 8px 0;
+    border: 1px solid var(--and5-border);
+    background: var(--and5-bg);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.12);
+}
+
+.and5-home__drop-button[aria-expanded='true'] + .and5-home__drop-menu {
+    display: block;
+}
+
+.and5-home__drop-menu a {
+    display: block;
+    padding: 10px 18px;
+}
+
+.and5-home__drop-menu a:hover,
+.and5-home__drop-menu a:focus-visible {
+    background: var(--and5-surface);
+    outline-offset: -2px;
+}
+
+.and5-home__theme {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--and5-text);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* Page: side panel and content. The last group of the panel is at its bottom. */
+.and5-home__page {
+    display: grid;
+    grid-template-columns: calc(var(--and5-home-side) + var(--and5-home-gutter)) minmax(0, 1fr);
+}
+
+.and5-home__side-inner {
+    display: flex;
+    position: sticky;
+    top: var(--and5-home-top);
+    flex-direction: column;
+    min-height: calc(100vh - var(--and5-home-top));
+    padding: 56px 24px 40px var(--and5-home-gutter);
+}
+
+.and5-home__side-group + .and5-home__side-group {
+    margin-top: auto;
+    padding-top: 32px;
+}
+
+.and5-home__side-title {
+    margin-bottom: 10px;
+    color: var(--and5-text-muted);
+    font: inherit;
+    font-size: 14px;
+    letter-spacing: 0;
+}
+
+.and5-home__side-link {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 0;
+    font-family: var(--and5-home-font-head);
+    font-size: 19px;
+    line-height: 1.5;
+}
+
+.and5-home__side-link b {
+    padding-bottom: 3px;
+    border-bottom: 1px solid transparent;
+    font-weight: 400;
+}
+
+.and5-home__side-link:hover b,
+.and5-home__side-link[aria-current] b {
+    border-color: currentColor;
+}
+
+.and5-home__side-link[aria-current] b {
+    font-weight: 600;
+}
+
+.and5-home__side-link span {
+    color: var(--and5-text-muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.and5-home__main {
+    padding-bottom: 32px;
+}
+
+/* A line break in the heading text is a line break on the page. */
+.and5-home__intro {
+    padding: 24px var(--and5-home-gutter) 36px 0;
+    white-space: pre-line;
+}
+
+.and5-home__section {
+    padding: 72px var(--and5-home-gutter) 0 0;
+}
+
+/* Main picture. The links are rectangles of an SVG with the size of the picture. */
+.and5-home__hero {
+    position: relative;
+}
+
+.and5-home__hero img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.and5-home__hero svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.and5-home__hero a {
+    outline: 0;
+}
+
+.and5-home__hero rect {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+    transition: stroke 0.15s;
+}
+
+.and5-home__hero a:is(:hover, :focus-visible) rect {
+    stroke: #ffffff;
+    filter: drop-shadow(0 0 4px rgb(140 225 255)) drop-shadow(0 0 10px rgb(140 225 255 / 0.85));
+}
+
+/* Shelves: one shelf for each topic, the articles scroll to the right. */
+/* "~", not "+": Astro writes the script of the component after the first shelf. */
+.and5-home__shelf ~ .and5-home__shelf {
+    margin-top: 56px;
+}
+
+.and5-home__shelf-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 12px 20px;
+}
+
+.and5-home__shelf-head h2 {
+    font-size: clamp(24px, 2.2vw, 30px);
+    line-height: 1.3;
+}
+
+.and5-home__shelf-count {
+    margin-right: auto;
+    color: var(--and5-text-muted);
+    font-size: 14px;
+}
+
+.and5-home__shelf-nav {
+    display: flex;
+    gap: 8px;
+}
+
+.and5-home__shelf-nav button {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--and5-border);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.and5-home__shelf-nav button:hover:not(:disabled) {
+    border-color: var(--and5-text);
+}
+
+.and5-home__shelf-nav button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.and5-home__shelf-row {
+    display: flex;
+    gap: 24px;
+    margin-top: 20px;
+    padding-bottom: 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.and5-home__shelf-row::-webkit-scrollbar {
+    display: none;
+}
+
+/* Cards of one shelf have one height. The line with the tags is at the bottom of each card. */
+.and5-home__card {
+    flex: 0 0 clamp(220px, 24vw, 300px);
+    scroll-snap-align: start;
+}
+
+.and5-home__card a {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+}
+
+.and5-home__card b {
+    font-family: var(--and5-home-font-head);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.and5-home__card a:hover b {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+}
+
+/* All pictures have the proportion of a thumbnail, 600 x 334. */
+.and5-home__picture {
+    display: block;
+    position: relative;
+    overflow: hidden;
+}
+
+.and5-home__picture :is(img, svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 600 / 334;
+    object-fit: cover;
+}
+
+/* The sky behind the drawn picture of a topic. */
+.and5-home__picture svg {
+    background: linear-gradient(159deg, #62a3a9, #cfe3e6 83%);
+}
+
+/* The same drawing stands side by side: each second one is mirrored. */
+.and5-home__card:nth-child(even) .and5-home__picture svg {
+    transform: scaleX(-1);
+}
+
+/* Description on the picture: visible with the mouse or the keyboard focus on the card. */
+.and5-home__description {
+    display: flex;
+    position: absolute;
+    inset: 0;
+    align-items: flex-end;
+    padding: 14px 16px;
+    background: linear-gradient(rgb(0 0 0 / 0) 15%, rgb(0 0 0 / 0.8));
+    color: #ffffff;
+    font-size: 14px;
+    line-height: 1.5;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.and5-home__card a:is(:hover, :focus-visible) .and5-home__description {
+    opacity: 1;
+}
+
+.and5-home__info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-top: auto;
+}
+
+.and5-home__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.and5-home__tags span {
+    padding: 0 8px;
+    border: 1px solid var(--and5-border);
+    color: var(--and5-text-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Projects: name, text, details in one line. */
+.and5-home__projects {
+    margin-top: 36px;
+}
+
+.and5-home__projects li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 150px;
+    align-items: baseline;
+    gap: 4px 32px;
+    padding: 22px 0;
+    border-top: 1px solid var(--and5-border);
+}
+
+.and5-home__projects li:last-child {
+    border-bottom: 1px solid var(--and5-border);
+}
+
+.and5-home__projects a:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+}
+
+.and5-home__projects .and5-home__meta {
+    text-align: right;
+}
+
+/* Contact: dark in both themes. Text at the left, form at the right. */
+.and5-home__contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+    align-items: start;
+    gap: 28px clamp(32px, 5vw, 72px);
+    padding: clamp(44px, 6vw, 88px) var(--and5-home-gutter);
+    background: var(--and5-home-dark);
+    color: #ffffff;
+}
+
+.and5-home__contact p {
+    max-width: 56ch;
+    margin-top: 18px;
+}
+
+.and5-home__contact form {
+    display: grid;
+    gap: 14px;
+}
+
+.and5-home__contact label {
+    display: grid;
+    gap: 4px;
+    color: #c9c9cd;
+    font-size: 14px;
+}
+
+.and5-home__contact :is(input, textarea) {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #6e6e73;
+    border-radius: 0;
+    background: transparent;
+    color: #ffffff;
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.and5-home__contact textarea {
+    min-height: 108px;
+    resize: vertical;
+}
+
+.and5-home__contact :is(input, textarea):is(:hover, :focus) {
+    border-color: #ffffff;
+}
+
+.and5-home__contact-send {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    margin-top: 4px;
+}
+
+.and5-home__contact button {
+    padding: 12px 40px;
+    border: 0;
+    background: #ffffff;
+    color: #000000;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.and5-home__contact button:hover {
+    background: #dfe0e1;
+}
+
+.and5-home__contact-status {
+    color: #c9c9cd;
+    font-size: 14px;
+}
+
+.and5-home__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px 40px;
+    padding: 32px var(--and5-home-gutter);
+}
+
+.and5-home__footer a:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+}
+
+/* Narrow screen: the side panel becomes a line that scrolls, the form goes under the text. */
+@media (max-width: 900px) {
+    .and5-home__top {
+        padding-block: 18px;
+    }
+
+    .and5-home__menu {
+        flex: 1 1 0;
+        order: 0;
+        justify-content: flex-start;
+    }
+
+    .and5-home__theme {
+        order: 1;
+    }
+
+    .and5-home__profiles {
+        order: 2;
+        justify-content: flex-start;
+        width: 100%;
+        padding: 0;
+        border: 0;
+    }
+
+    .and5-home__page {
+        display: block;
+    }
+
+    .and5-home__side-inner {
+        position: static;
+        min-height: 0;
+        padding: 14px var(--and5-home-gutter);
+        border-block: 1px solid var(--and5-border);
+    }
+
+    .and5-home__side-group + .and5-home__side-group {
+        margin-top: 14px;
+        padding-top: 0;
+    }
+
+    .and5-home__side-title {
+        margin: 0;
+    }
+
+    .and5-home__side-group ul {
+        display: flex;
+        gap: 22px;
+        overflow-x: auto;
+    }
+
+    .and5-home__side-group li {
+        flex: none;
+    }
+
+    .and5-home__intro {
+        padding: 20px var(--and5-home-gutter) 24px;
+    }
+
+    .and5-home__section {
+        padding: 56px var(--and5-home-gutter) 0;
+    }
+
+    .and5-home__contact {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 620px) {
+    .and5-home__projects li {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .and5-home__projects .and5-home__meta {
+        text-align: left;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .and5-home__shelf-row {
+        scroll-behavior: auto;
+    }
+}

@@ -1,0 +1,30 @@
+---
+// Main picture of the home page with links on it.
+import type { HomeSpot } from '@and5/astro/and5-home';
+
+type Props = {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+    spots?: HomeSpot[];
+};
+
+const { src, alt, width, height, spots = [] } = Astro.props;
+---
+
+<div class="and5-home__hero">
+    <img src={src} alt={alt} width={width} height={height} fetchpriority="high" />
+    {
+        spots.length > 0 && (
+            <svg viewBox={`0 0 ${width} ${height}`}>
+                {spots.map((spot) => (
+                    <a href={spot.href} aria-label={spot.label}>
+                        <title>{spot.label}</title>
+                        <rect x={spot.x} y={spot.y} width={spot.width} height={spot.height} rx="6" />
+                    </a>
+                ))}
+            </svg>
+        )
+    }
+</div>

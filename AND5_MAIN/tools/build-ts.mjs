@@ -37,7 +37,7 @@ for (const folder of ['styles', 'layouts', 'components']) {
     }
 }
 
-if (existsSync(path.join(project, 'styles'))) {
+if (name === 'md') {
     cpSync(path.join(root, 'src', 'AND5_Kit', 'ui', 'styles', 'tokens.css'), path.join(out, 'styles', 'tokens.css'));
 }
 
