@@ -3,6 +3,18 @@ export type AlertKind = 'note' | 'tip' | 'important' | 'warning' | 'caution';
 export type Labels = Record<AlertKind, string> & {
     contents: string;
     footnotes: string;
+    // Head of the page.
+    blog: string;
+    path: string;
+    tags: string;
+    minutes: string;
+    // Copy button of a code block.
+    copy: string;
+    copied: string;
+    // Footer of the site.
+    articles: string;
+    projects: string;
+    search: string;
 };
 
 const ENGLISH: Labels = {
@@ -13,6 +25,15 @@ const ENGLISH: Labels = {
     caution: 'Caution',
     contents: 'Contents',
     footnotes: 'Footnotes',
+    blog: 'Blog',
+    path: 'Path to the article',
+    tags: 'Tags',
+    minutes: 'min read',
+    copy: 'Copy',
+    copied: 'Copied',
+    articles: 'Articles',
+    projects: 'Projects',
+    search: 'Search',
 };
 
 // Texts that the converter adds to a page.
@@ -26,6 +47,15 @@ const LABELS: Record<string, Labels> = {
         caution: 'Осторожно',
         contents: 'Содержание',
         footnotes: 'Сноски',
+        blog: 'Блог',
+        path: 'Путь к статье',
+        tags: 'Теги',
+        minutes: 'мин чтения',
+        copy: 'Копировать',
+        copied: 'Скопировано',
+        articles: 'Статьи',
+        projects: 'Мои проекты',
+        search: 'Поиск',
     },
     fi: {
         note: 'Huomautus',
@@ -35,6 +65,15 @@ const LABELS: Record<string, Labels> = {
         caution: 'Vaara',
         contents: 'Sisällys',
         footnotes: 'Alaviitteet',
+        blog: 'Blogi',
+        path: 'Polku artikkeliin',
+        tags: 'Tunnisteet',
+        minutes: 'min lukuaika',
+        copy: 'Kopioi',
+        copied: 'Kopioitu',
+        articles: 'Artikkelit',
+        projects: 'Projektit',
+        search: 'Haku',
     },
 };
 

@@ -56,6 +56,8 @@ describe('and5-md', () => {
         expect(read('out/docs/Часть 1.html')).toContain('href="../and5-article.css"');
         expect(read('out/docs/Часть 1.html')).toContain('href="../README.html"');
         expect(read('out/and5-article.css')).toContain('--a5-accent');
+        expect(read('out/and5-article.css')).toContain('.a5-byline');
+        expect(existsSync(path.join(root, 'out/fonts/Inter-normal-latin.woff2'))).toBe(true);
         expect(read('out/img/a.png')).toBe('png');
         expect(existsSync(path.join(root, 'out/not-linked.txt'))).toBe(false);
         expect(existsSync(path.join(root, 'out/node_modules'))).toBe(false);
@@ -111,6 +113,14 @@ describe('and5-md', () => {
         expect(text).toMatch(/a\.md:9 file-not-copied: c\.mdx/);
         expect(existsSync(path.join(root, 'out/c.mdx'))).toBe(false);
         expect(runCli('in', 'out', '--strict').code).toBe(1);
+    });
+
+    it('--site links the head to the site and adds the footer', () => {
+        write('a.md', '---\nsection: web\ntags: [x]\n---\nText');
+        runCli('a.md', 'out', '--site', 'https://example.com/', '--site-name', 'Example');
+
+        expect(read('out/a.html')).toContain('<a href="https://example.com/#shelf-web">web</a>');
+        expect(read('out/a.html')).toMatch(/<footer class="a5-footer">[\s\S]*© \d{4} Example/);
     });
 
     it('--check writes nothing', () => {

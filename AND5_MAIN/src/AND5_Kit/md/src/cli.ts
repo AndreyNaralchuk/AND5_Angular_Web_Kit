@@ -14,7 +14,9 @@ and5-md <INPUT_FILE | INPUT_FOLDER> --check [options]
   --fragment         only the HTML of the article, without <html>, CSS and scripts
   --lang <code>      language of pages without "lang" in the front matter: en (default), ru, fi
   --html <mode>      HTML inside Markdown: safe (default) or trusted
-  --drafts           convert pages with "draft: true" too
+  --site <url>       home page of the site: links of breadcrumbs, tags and author, footer with links
+  --site-name <text> name in the footer: "© <year> <text>"
+  --drafts          convert pages with "draft: true" too
   --strict           exit code 1 also for warnings
   --help, --version
 
@@ -41,6 +43,8 @@ function readArguments(args: string[]): Arguments | string {
                 fragment: { type: 'boolean', default: false },
                 lang: { type: 'string', default: 'en' },
                 html: { type: 'string', default: 'safe' },
+                site: { type: 'string', default: '' },
+                'site-name': { type: 'string', default: '' },
                 drafts: { type: 'boolean', default: false },
                 strict: { type: 'boolean', default: false },
             },
@@ -70,6 +74,8 @@ function readArguments(args: string[]): Arguments | string {
             lang: values.lang,
             isFragment: values.fragment,
             hasToc: values.toc,
+            siteHref: values.site,
+            siteName: values['site-name'],
             withDrafts: values.drafts,
             isDryRun: values.check,
         },

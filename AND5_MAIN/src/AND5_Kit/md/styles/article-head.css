@@ -1,0 +1,1103 @@
+/* Page design of renderPage (tool and5-md): head, author bar, contents bar, text, alerts, copy button, footer.
+   Source: design of andrey.fi, docs\design\article_head.css. Comes after tokens.css and article.css.
+   The head of an article shows the front matter fields.
+   section  -> breadcrumbs above the title, at the left
+   tags     -> links above the title, at the right
+   date, updated -> author bar .a5-byline under the lead (.a5-article__meta is no longer used)
+   author, author_role, author_initials -> author bar .a5-byline
+   title    -> h1
+   description -> big quote at the end of the article (.a5-article__lead)
+   draft    -> "draft" badge (only when draft: true)
+   lang     -> <html lang>, not shown as text
+   section_title -> text of the section in the breadcrumbs (else section) */
+
+/* Inter and Fragment Mono, files in fonts\ next to the CSS (the tool copies them). Google Fonts, SIL Open Font License 1.1.
+   No request to another server. */
+@font-face {
+    font-family: 'Fragment Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('fonts/FragmentMono-normal-latin.woff2') format('woff2');
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+        U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('fonts/Inter-italic-cyrillic.woff2') format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('fonts/Inter-italic-latin.woff2') format('woff2');
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+        U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('fonts/Inter-normal-cyrillic.woff2') format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('fonts/Inter-normal-latin.woff2') format('woff2');
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+        U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.a5-article__head {
+    margin-bottom: var(--a5-space-4);
+}
+
+/* Top line: tags left, meta (date, updated, draft) right. On a narrow screen the meta goes under the tags. */
+.a5-article__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--a5-space-2) var(--a5-space-3);
+}
+
+.a5-article .a5-article__head h1 {
+    margin: var(--a5-space-2) 0 var(--a5-space-3);
+}
+
+.a5-article .a5-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--a5-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* <span>: the page has no link to the site (tool without --site). */
+.a5-article .a5-tags :is(a, span) {
+    display: inline-block;
+    padding: 0.1em 0.7em;
+    border: 1px solid var(--a5-border);
+    border-radius: 999px;
+    color: var(--a5-text-muted);
+    font-size: var(--a5-size-small);
+    text-decoration: none;
+}
+
+.a5-article .a5-tags a:hover {
+    border-color: var(--a5-accent);
+    color: var(--a5-accent);
+}
+
+/* Main thought of the article (description), last in .a5-article: the big quote of jenni.ai
+   (class="relative text-strong text-quote-lg": Newsreader 42px / 1.24em, 400, #101828; under 810px 28px / 1.5em).
+   Newsreader is not loaded: the serif font of the system. The quote marks come from the language of the page. */
+.a5-article .a5-article__lead {
+    position: relative;
+    margin: 80px 0 0;
+    color: light-dark(#101828, #f4f4f4);
+    font:
+        400 42px / 1.24em Newsreader,
+        ui-serif,
+        Georgia,
+        serif;
+    font-optical-sizing: auto;
+    letter-spacing: 0;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.a5-article .a5-article__lead::before {
+    content: open-quote;
+}
+
+.a5-article .a5-article__lead::after {
+    content: close-quote;
+}
+
+@media (max-width: 809.98px) {
+    .a5-article .a5-article__lead {
+        margin-top: 64px;
+        font-size: 28px;
+        line-height: 1.5em;
+    }
+}
+
+.a5-article .a5-article__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--a5-space-1) var(--a5-space-3);
+    margin: 0;
+}
+
+.a5-badge {
+    display: inline-block;
+    padding: 0.1em 0.6em;
+    border-radius: var(--a5-radius);
+    background: color-mix(in srgb, var(--a5-warning) 15%, transparent);
+    color: var(--a5-warning);
+    font-size: var(--a5-size-small);
+    font-weight: 600;
+}
+
+/* Layout from f:\DEV_HOME\AI_Projects\CodeStyles\Articles\Article_layout_style_EN.md, chapter 9. */
+
+/* Breadcrumbs above the tags: capitals, small, bold, letter spacing. */
+.a5-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--a5-space-2);
+    margin-bottom: var(--a5-space-3);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.a5-article .a5-crumbs a {
+    text-decoration: none;
+}
+
+.a5-crumbs span {
+    color: var(--a5-text-muted);
+}
+
+/* Left part of the top line: breadcrumbs, then the tags right of them. */
+.a5-article__where {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--a5-space-2) var(--a5-space-3);
+}
+
+.a5-article__where .a5-crumbs {
+    margin-bottom: 0;
+}
+
+/* Table of contents as on jenni.ai: a bar from the left to the right edge of the browser, lines above and below.
+   The bar stays at the top of the window when the page scrolls. A click opens the list under the bar.
+   Text: Inter 14px / 1.4em, weight 400, letter spacing -0.006em, colour #1e2938. Arrow: 16px, #697282.
+   Bar 48px high, lines #e5e7eb. The list: shadow 0 4px 6px -2px #0000000d, 0 10px 15px -1px #0000001a. */
+:root {
+    --a5-toc-text: light-dark(#1e2938, var(--a5-text));
+    --a5-toc-muted: light-dark(#697282, var(--a5-text-muted));
+    --a5-toc-line: light-dark(#e5e7eb, var(--a5-border));
+}
+
+/* 100vw also counts the scroll bar: clip the small overflow to the right. */
+body {
+    overflow-x: clip;
+}
+
+.a5-article .a5-toc {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    /* 24px to the article head under the bar (was 40px, --a5-space-5). */
+    margin: 0 calc(50% - 50vw) var(--a5-space-4);
+    padding: 0;
+    border-top: 1px solid var(--a5-toc-line);
+    border-bottom: 1px solid var(--a5-toc-line);
+    border-radius: 0;
+    background: var(--a5-bg);
+    font-family: Inter, var(--a5-font-text);
+}
+
+.a5-article .a5-toc summary {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--a5-space-3);
+    max-width: calc(var(--a5-width-text) + 2 * var(--a5-space-3));
+    height: 48px;
+    margin: 0 auto;
+    padding: 0 var(--a5-space-3);
+    color: var(--a5-toc-text);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4em;
+    letter-spacing: -0.006em;
+    cursor: pointer;
+    list-style: none;
+}
+
+.a5-article .a5-toc summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Bar title: "Содержание" at the top, then the current section with its number (as Pictures\5.png). */
+.a5-article .a5-toc .a5-toc__label {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: 16px;
+    min-width: 0;
+}
+
+.a5-article .a5-toc .a5-toc__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Reading progress: a 2px line #323dd6 on the bottom line of the bar, from the left edge of the window. */
+.a5-toc__progress {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--a5-toc-accent);
+    pointer-events: none;
+}
+
+.a5-article .a5-toc summary svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--a5-toc-muted);
+    transition: transform 0.2s;
+}
+
+.a5-article .a5-toc[open] summary svg {
+    transform: rotate(180deg);
+}
+
+.a5-article .a5-toc summary:focus-visible {
+    outline: 2px solid var(--a5-accent);
+    outline-offset: -2px;
+}
+
+/* The open list lies over the text, under the bar. A long list scrolls. */
+.a5-article .a5-toc nav {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    max-height: calc(100dvh - 180px);
+    overflow-y: auto;
+    border-bottom: 1px solid var(--a5-toc-line);
+    background: var(--a5-bg);
+    box-shadow:
+        0 4px 6px -2px #0000000d,
+        0 10px 15px -1px #0000001a;
+}
+
+/* List rows as on jenni.ai: number 01, 02 ... in mono, text, hairline between rows.
+   Row: padding 12px 0, gap 16px, 14px / 1.4em, colour #364153, no underline.
+   Hover and the current section: #323dd6. Number: mono 12px, width 24px, #697282. Hairline: #0a001f0d. */
+:root {
+    --a5-toc-row: light-dark(#364153, var(--a5-text));
+    --a5-toc-accent: light-dark(#323dd6, var(--a5-accent));
+    --a5-toc-hairline: light-dark(#0a001f0d, color-mix(in srgb, var(--a5-border) 60%, transparent));
+}
+
+.a5-article .a5-toc nav ul {
+    box-sizing: border-box;
+    max-width: calc(var(--a5-width-text) + 2 * var(--a5-space-3));
+    margin: 0 auto;
+    padding: 4px var(--a5-space-3);
+}
+
+.a5-article .a5-toc li {
+    border-bottom: 1px solid var(--a5-toc-hairline);
+}
+
+.a5-article .a5-toc li:last-child {
+    border-bottom: 0;
+}
+
+/* and5-article.css indents level 3 with padding: the indent is on the text instead, the line stays full. */
+.a5-article .a5-toc .a5-toc__item--3 {
+    padding-left: 0;
+}
+
+.a5-article .a5-toc li a {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 12px 0;
+    color: var(--a5-toc-row);
+    font-size: 14px;
+    line-height: 1.4em;
+    letter-spacing: -0.006em;
+    text-decoration: none;
+}
+
+.a5-article .a5-toc li a:hover,
+.a5-article .a5-toc li a[aria-current] {
+    color: var(--a5-toc-accent);
+}
+
+.a5-toc__num {
+    flex: none;
+    width: 24px;
+    color: var(--a5-toc-muted);
+    font:
+        12px / 1.4em 'Fragment Mono',
+        ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        Consolas,
+        monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+/* A heading opened by a link stops under the fixed 48px bar, not behind it. */
+.a5-article :is(h2, h3, h4) {
+    scroll-margin-top: calc(48px + var(--a5-space-3));
+}
+
+/* Level 3 has no number: its text starts 16px to the right of the level 2 text. */
+.a5-toc__item--3 .a5-toc__num {
+    width: 40px;
+}
+
+/* Headings in normal weight, as the home page. */
+.a5-article :is(h1, h2, h3) {
+    font-weight: 500;
+}
+
+/* Narrow text column (about 36rem, 65-75 characters). Pictures, tables, code, diagrams use the full 44rem. */
+/* :where keeps the rule weak, so the picture rule below wins. */
+.a5-article > :where(p, ul, ol, h2, h3, h4, blockquote, details:not(.a5-toc), .footnotes) {
+    max-width: 36rem;
+}
+
+.a5-article > p:has(> img) {
+    max-width: none;
+}
+
+/* Tips and notes: no border, background a little wider than the text column. */
+.a5-alert {
+    max-width: calc(36rem + 2 * var(--a5-space-3));
+    margin-inline: calc(-1 * var(--a5-space-3)) 0;
+    border: 0;
+}
+
+/* Brighter alerts: a light colour background, a 4px colour line on the left, an icon before the title.
+   --a5-alert-color  bright colour: line, background (14 %), icon circle
+   --a5-alert-ink    darker colour of the same hue: title text, contrast >= 4.5:1 on the background
+   Dark theme: the same bright colours, light titles. */
+:root {
+    --a5-alert-note: light-dark(#3b82f6, #60a5fa);
+    --a5-alert-note-ink: light-dark(#1d4ed8, #93c5fd);
+    --a5-alert-tip: light-dark(#22c55e, #4ade80);
+    --a5-alert-tip-ink: light-dark(#15803d, #86efac);
+    --a5-alert-important: light-dark(#a855f7, #c084fc);
+    --a5-alert-important-ink: light-dark(#7e22ce, #d8b4fe);
+    --a5-alert-warning: light-dark(#f59e0b, #fbbf24);
+    --a5-alert-warning-ink: light-dark(#b45309, #fcd34d);
+    --a5-alert-caution: light-dark(#ef4444, #f87171);
+    --a5-alert-caution-ink: light-dark(#b91c1c, #fca5a5);
+}
+
+.a5-article .a5-alert {
+    --a5-alert-color: var(--a5-alert-note);
+    --a5-alert-ink: var(--a5-alert-note-ink);
+    --a5-alert-icon: 'i';
+
+    position: relative;
+    padding: 16px 20px 16px 24px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--a5-alert-color) 14%, var(--a5-bg));
+}
+
+/* The colour line on the left, inside the round corners. */
+.a5-article .a5-alert::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    border-radius: 12px 0 0 12px;
+    background: var(--a5-alert-color);
+}
+
+.a5-article .a5-alert__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--a5-alert-ink);
+}
+
+/* Icon: a white sign in a circle of the bright colour. Decoration only: the title text says the type. */
+.a5-article .a5-alert__title::before {
+    content: var(--a5-alert-icon) / '';
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--a5-alert-color);
+    color: light-dark(#ffffff, #0e141f);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.a5-article .a5-alert--tip {
+    --a5-alert-color: var(--a5-alert-tip);
+    --a5-alert-ink: var(--a5-alert-tip-ink);
+    --a5-alert-icon: '✓';
+}
+
+.a5-article .a5-alert--important {
+    --a5-alert-color: var(--a5-alert-important);
+    --a5-alert-ink: var(--a5-alert-important-ink);
+    --a5-alert-icon: '★';
+}
+
+.a5-article .a5-alert--warning {
+    --a5-alert-color: var(--a5-alert-warning);
+    --a5-alert-ink: var(--a5-alert-warning-ink);
+    --a5-alert-icon: '!';
+}
+
+.a5-article .a5-alert--caution {
+    --a5-alert-color: var(--a5-alert-caution);
+    --a5-alert-ink: var(--a5-alert-caution-ink);
+    --a5-alert-icon: '✕';
+}
+
+/* Article fonts as on jenni.ai (C:\Users\andrey\Pictures\6.png). Values from their CSS:
+   text     Inter 16px / 1.6em, weight 400, letter spacing -0.011em, colour #364153, 20px between blocks
+   h1       Inter 52px / 1.12em, 500, -0.01em, #101828   (46px under 1200px, 38px / 1.3em under 810px)
+   h2       Inter 32px / 1.2em,  500, -0.01em, #1e2938   (24px / 1.3em under 1200px)
+   h3       Inter 24px / 1.3em,  500, -0.02em, #1e2938   (20px / 1.4em under 1200px)
+   bold     600. Dark theme: the site colours. */
+:root {
+    --a5-font-text: Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+    --a5-article-text: light-dark(#364153, var(--a5-text));
+    --a5-article-head: light-dark(#1e2938, var(--a5-text));
+    --a5-article-h1: light-dark(#101828, var(--a5-text));
+}
+
+/* No space above the article: the contents bar starts at the top of the window. */
+.a5-article {
+    padding-top: 0;
+    color: var(--a5-article-text);
+    font-size: 16px;
+    line-height: 1.6;
+    letter-spacing: -0.011em;
+}
+
+.a5-article :is(p, ul, ol, dl, figure, blockquote) {
+    margin-bottom: 20px;
+}
+
+/* Only lists in the text: not the contents list and not the tags. */
+.a5-article > :is(ul, ol) li + li {
+    margin-top: 8px;
+}
+
+.a5-article :is(strong, b) {
+    font-weight: 600;
+}
+
+.a5-article :is(h1, h2, h3, h4) {
+    font-weight: 500;
+    font-variation-settings: 'opsz' 32;
+}
+
+.a5-article h1 {
+    color: var(--a5-article-h1);
+    font-size: 52px;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+}
+
+.a5-article h2 {
+    margin-top: 40px;
+    color: var(--a5-article-head);
+    font-size: 32px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+
+.a5-article h3 {
+    margin-top: 32px;
+    color: var(--a5-article-head);
+    font-size: 24px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+}
+
+.a5-article h4 {
+    color: var(--a5-article-head);
+    font-size: 20px;
+    line-height: 1.4;
+}
+
+@media (max-width: 1199.98px) {
+    .a5-article h1 {
+        font-size: 46px;
+    }
+
+    .a5-article h2 {
+        font-size: 24px;
+        line-height: 1.3;
+        letter-spacing: 0;
+    }
+
+    .a5-article h3 {
+        font-size: 20px;
+        line-height: 1.4;
+        letter-spacing: -0.017em;
+    }
+}
+
+@media (max-width: 809.98px) {
+    .a5-article h1 {
+        font-size: 38px;
+        line-height: 1.3;
+        letter-spacing: 0;
+    }
+}
+
+/* Author bar under the title, as on jenni.ai (class "mt-8 flex ... border-y border-default py-4").
+   Values from their CSS:
+   bar      margin-top 32px, padding 16px 0, gap 16px, lines top and bottom 1px #e5e7eb
+   avatar   40px circle, gap 12px to the text
+   name     Inter 16px / 1.4em, 500, -0.011em, #1e2938, hover #323dd6, no underline
+   role     Inter 14px / 1.4em, 400, -0.006em, #697282
+   meta     14px, #697282, tabular numbers, no wrap; dot #d1d5dc, gap 8px
+   Under 810px: margin-top 24px, padding 14px 0, gap 12px, avatar 36px,
+   date and reading time in a column, right aligned, no dot. */
+:root {
+    --a5-byline-line: light-dark(#e5e7eb, var(--a5-border));
+    --a5-byline-name: light-dark(#1e2938, var(--a5-text));
+    --a5-byline-muted: light-dark(#697282, var(--a5-text-muted));
+    --a5-byline-dot: light-dark(#d1d5dc, var(--a5-border));
+}
+
+.a5-byline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 32px;
+    padding: 16px 0;
+    border-block: 1px solid var(--a5-byline-line);
+    font-family: Inter, var(--a5-font-text);
+}
+
+.a5-byline__author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+/* No photo yet: initials in the circle. With a photo use <img class="a5-byline__avatar">. */
+.a5-byline__avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--a5-surface);
+    color: var(--a5-byline-muted);
+    font-size: 14px;
+    font-weight: 500;
+    object-fit: cover;
+}
+
+.a5-byline__who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.a5-article .a5-byline__name {
+    color: var(--a5-byline-name);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.4em;
+    letter-spacing: -0.011em;
+    text-decoration: none;
+}
+
+.a5-article .a5-byline__name:hover {
+    color: var(--a5-toc-accent);
+}
+
+.a5-article :is(.a5-byline__role, .a5-byline__meta) {
+    margin: 0;
+    color: var(--a5-byline-muted);
+    font-size: 14px;
+    line-height: 1.4em;
+    letter-spacing: -0.006em;
+}
+
+.a5-article .a5-byline__meta {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.a5-byline__dot {
+    color: var(--a5-byline-dot);
+}
+
+@media (max-width: 809.98px) {
+    .a5-byline {
+        gap: 12px;
+        margin-top: 24px;
+        padding: 14px 0;
+    }
+
+    .a5-byline__avatar {
+        width: 36px;
+        height: 36px;
+    }
+
+    .a5-article .a5-byline__meta {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0;
+    }
+
+    .a5-byline__dot {
+        display: none;
+    }
+}
+
+/* Text, lists, quotes, links and footnotes as on jenni.ai. Values from their CSS (rich text "ft", .post-body):
+   text column 570px; text Inter 16px / 1.6em, 400, -0.011em, #364153; 20px between blocks (16px under 810px)
+   h2       56px above, 16px below          (44px / 12px under 810px)
+   h3, h4   40px above, 12px below          (32px / 10px under 810px)
+   h4       Inter 20px / 1.35em, 500, -0.017em, #364153
+   pictures 36px above and below            (28px under 810px)
+   bold     "bolder" from 400 = 700; italic: real italic
+   lists    no indent; marker "•" or "1." at the left edge, text 2ch from it (ol: digits + 1 ch),
+            tabular numbers; 8px between items (6px under 810px)
+   quote    line 2px #ddd, radius 1px, text 22px from the left edge; Inter 16px / 1.8em, italic, #999, spacing 0
+   links    #323dd6, underline 1px of brand 35 %, offset 0.2em; hover #1722be, underline in the text colour
+   Footnotes: jenni.ai has none. They use the small text of the site: 14px / 1.4em, -0.006em, #697282. */
+:root {
+    --a5-measure: 570px;
+    --a5-flow: 20px;
+    --a5-item: 8px;
+    --a5-block: 36px;
+    --a5-h2-above: 56px;
+    --a5-h3-above: 40px;
+    --a5-after-h2: 16px;
+    --a5-after-h3: 12px;
+    --a5-quote-line: light-dark(#ddd, var(--a5-border));
+    --a5-quote-text: light-dark(#999, var(--a5-text-muted));
+    --a5-link: light-dark(#323dd6, var(--a5-accent));
+    --a5-link-hover: light-dark(#1722be, var(--a5-accent-strong));
+    --a5-small-text: light-dark(#697282, var(--a5-text-muted));
+}
+
+@media (max-width: 809.98px) {
+    :root {
+        --a5-flow: 16px;
+        --a5-item: 6px;
+        --a5-block: 28px;
+        --a5-h2-above: 44px;
+        --a5-h3-above: 32px;
+        --a5-after-h2: 12px;
+        --a5-after-h3: 10px;
+    }
+}
+
+.a5-article > :where(p, ul, ol, h2, h3, h4, blockquote, details:not(.a5-toc), .footnotes) {
+    max-width: var(--a5-measure);
+}
+
+.a5-article :is(p, ul, ol, dl, figure, blockquote) {
+    margin-bottom: var(--a5-flow);
+}
+
+.a5-article > p:has(> img) {
+    margin-block: var(--a5-block);
+}
+
+.a5-article h2 {
+    margin: var(--a5-h2-above) 0 var(--a5-after-h2);
+}
+
+.a5-article :is(h3, h4) {
+    margin: var(--a5-h3-above) 0 var(--a5-after-h3);
+}
+
+/* h3 straight under h2: the small space after h2. */
+.a5-article h2 + :is(h3, h4) {
+    margin-top: var(--a5-after-h2);
+}
+
+.a5-article h4 {
+    color: var(--a5-article-text);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.35em;
+    letter-spacing: -0.017em;
+}
+
+.a5-article :is(p, li, blockquote, figcaption, td) {
+    text-wrap: pretty;
+}
+
+.a5-article :is(strong, b) {
+    font-weight: 700;
+}
+
+/* Lists of the text and of the footnotes. Not the contents, the tags and the task list. */
+.a5-article > :is(ul, ol):not(.contains-task-list),
+.a5-article li > :is(ul, ol),
+.a5-article .footnotes ol {
+    padding-inline-start: 0;
+    list-style: none;
+}
+
+.a5-article > :is(ul, ol):not(.contains-task-list) > li,
+.a5-article li > :is(ul, ol) > li,
+.a5-article .footnotes ol > li {
+    position: relative;
+    padding-inline-start: 2ch;
+}
+
+.a5-article > ul:not(.contains-task-list) > li::before,
+.a5-article li > ul > li::before {
+    content: '•';
+    position: absolute;
+    inset-inline-start: 0;
+}
+
+.a5-article > ol > li,
+.a5-article li > ol > li,
+.a5-article .footnotes ol > li {
+    counter-increment: list-item;
+    padding-inline-start: 2ch;
+}
+
+/* Ten items or more: 2 digits + 1 ch. */
+.a5-article :is(ol, .footnotes ol):has(> li:nth-child(10)) > li {
+    padding-inline-start: 3ch;
+}
+
+.a5-article > ol > li::before,
+.a5-article li > ol > li::before,
+.a5-article .footnotes ol > li::before {
+    content: counter(list-item) '.';
+    position: absolute;
+    inset-inline-start: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.a5-article > :is(ul, ol) li + li,
+.a5-article .footnotes li + li,
+.a5-article li > :is(ul, ol) {
+    margin-top: var(--a5-item);
+}
+
+.a5-article li > p {
+    margin: 0;
+}
+
+/* Quotes. The alerts are <div class="a5-alert">, so this rule does not touch them. */
+.a5-article blockquote {
+    position: relative;
+    margin-inline: 0;
+    padding: 0;
+    padding-inline-start: 22px;
+    border: 0;
+    color: var(--a5-quote-text);
+    font-size: 16px;
+    font-style: italic;
+    line-height: 1.8em;
+    letter-spacing: 0;
+}
+
+.a5-article blockquote::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    width: 2px;
+    height: 100%;
+    border-radius: 1px;
+    background: var(--a5-quote-line);
+}
+
+.a5-article blockquote > :last-child {
+    margin-bottom: 0;
+}
+
+/* Links in the text. Not in the head (tags, crumbs, author) and not in the contents bar.
+   Links with a class (anchors, footnote back links) keep their own style. */
+.a5-article > :not(.a5-article__head, .a5-toc) a:not([class]) {
+    color: var(--a5-link);
+    text-decoration: underline 1px color-mix(in srgb, var(--a5-link) 35%, transparent);
+    text-underline-offset: 0.2em;
+    text-decoration-skip-ink: auto;
+}
+
+.a5-article > :not(.a5-article__head, .a5-toc) a:not([class]):hover {
+    color: var(--a5-link-hover);
+    text-decoration-color: currentColor;
+}
+
+/* Footnotes: small text under a line. The reference in the text is a small blue number without underline. */
+.a5-article .footnotes {
+    margin-top: var(--a5-h2-above);
+    padding-top: var(--a5-flow);
+    border-top: 1px solid var(--a5-byline-line);
+    color: var(--a5-small-text);
+    font-size: 14px;
+    line-height: 1.4em;
+    letter-spacing: -0.006em;
+}
+
+.a5-article .footnotes p {
+    margin: 0;
+}
+
+.a5-article sup {
+    font-size: 12px;
+    line-height: 0;
+}
+
+.a5-article > :not(.a5-article__head, .a5-toc) sup a:not([class]) {
+    padding-inline: 1px;
+    text-decoration: none;
+}
+
+.a5-article .footnotes .data-footnote-backref {
+    color: var(--a5-link);
+    text-decoration: none;
+}
+
+/* Elements of the jenni.ai article page that the article did not have. Values from their CSS:
+   picture     radius 8px, shadow 0 4px 16px rgba(0, 0, 0, 0.1)
+   h4          18px, -0.014em under 1200px
+   callout     background #f9fafb, radius 12px, 16px 20px, 20px wider than the text at each side (not under 810px);
+               Inter 16px / 1.5em, #364153; label bold 600, #101828
+   table       frame 1px #0a001f1a, radius 12px, shade on the right while it can scroll;
+               head: background #f9fafb, line #e5e7eb, 12px / 1.4em, 600, #101828, padding 12px;
+               cells: 14px / 1.4em, -0.006em, #364153, padding 14px 12px, min width 6rem; rows: line #f3f4f6 */
+:root {
+    /* jenni.ai: #f9fafb on a white page. Our page is #fbfcfe, so #f9fafb is not visible: the site surface colour instead. */
+    --a5-subtle: var(--a5-surface);
+    --a5-strong: light-dark(#101828, var(--a5-text));
+    --a5-table-frame: light-dark(#0a001f1a, var(--a5-border));
+    --a5-table-row: light-dark(#f3f4f6, color-mix(in srgb, var(--a5-border) 60%, transparent));
+}
+
+.a5-article > p > img {
+    display: block;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 1199.98px) {
+    .a5-article h4 {
+        font-size: 18px;
+        letter-spacing: -0.014em;
+    }
+}
+
+.a5-callout {
+    max-width: calc(var(--a5-measure) + 40px);
+    margin: var(--a5-block) -20px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: var(--a5-subtle);
+    color: var(--a5-article-text);
+    font-size: 16px;
+    line-height: 1.5em;
+    letter-spacing: -0.011em;
+}
+
+.a5-article .a5-callout strong {
+    color: var(--a5-strong);
+    font-weight: 600;
+}
+
+/* Table: overrides the table of and5-article.css. */
+.a5-article .a5-table {
+    margin-block: var(--a5-block);
+    border: 1px solid var(--a5-table-frame);
+    border-radius: 12px;
+    background:
+        linear-gradient(to left, var(--a5-bg) 40%, transparent) right / 48px 100% no-repeat local,
+        linear-gradient(to left, #01054214, transparent) right / 24px 100% no-repeat scroll,
+        var(--a5-bg);
+}
+
+.a5-article .a5-table table {
+    width: 100%;
+    font-size: 14px;
+    line-height: 1.4em;
+    letter-spacing: -0.006em;
+}
+
+.a5-article .a5-table :is(th, td) {
+    min-width: 6rem;
+    padding: 14px 12px;
+    border-bottom: 0;
+    color: var(--a5-article-text);
+    text-align: start;
+    overflow-wrap: break-word;
+}
+
+.a5-article .a5-table thead th {
+    padding-block: 12px;
+    border-bottom: 1px solid var(--a5-byline-line);
+    background: var(--a5-subtle);
+    color: var(--a5-strong);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.a5-article .a5-table tbody tr + tr > * {
+    border-top: 1px solid var(--a5-table-row);
+}
+
+.a5-article .a5-table [align='right'] {
+    text-align: end;
+}
+
+.a5-article .a5-table [align='center'] {
+    text-align: center;
+}
+
+.a5-table:focus-visible {
+    outline: 2px solid var(--a5-link);
+    outline-offset: 2px;
+}
+
+@media (max-width: 809.98px) {
+    .a5-callout {
+        margin-inline: 0;
+    }
+}
+
+/* Site footer under the article: the same as <footer> of homepage_sketch.html.
+   Links and the copyright at the right, padding 32px, gaps 12px / 40px,
+   font of the home page 350 16px / 1.8, colour #000 (dark theme #f4f4f4), hover: underline 5px under the text.
+   Width and side padding as .a5-article: the links stand under the article column, not at the page edge. */
+.a5-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px 40px;
+    box-sizing: border-box;
+    max-width: calc(var(--a5-width-text) + 2 * var(--a5-space-3));
+    margin: 0 auto;
+    padding: 32px var(--a5-space-3);
+    color: light-dark(#000000, #f4f4f4);
+    font:
+        350 16px / 1.8 Montserrat,
+        'Segoe UI Variable Text',
+        'Segoe UI',
+        system-ui,
+        sans-serif;
+}
+
+.a5-footer a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.a5-footer a:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+}
+
+.a5-footer a:focus-visible {
+    outline: 2px solid var(--a5-link);
+    outline-offset: 2px;
+}
+
+/* Copy button of a code block (the script in index.html adds it). Overrides .a5-code__copy of and5-article.css.
+   Top right corner, icon + text, 12px, colours of the small text. With a mouse it shows on hover or focus;
+   on a touch screen it is always visible. After the copy: green icon and "Скопировано" for 2 seconds. */
+.a5-code .a5-code__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    top: 4px;
+    right: 4px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--a5-border);
+    border-radius: 8px;
+    background: var(--a5-bg);
+    color: var(--a5-small-text);
+    font:
+        500 12px / 1 Inter,
+        var(--a5-font-text);
+    letter-spacing: 0;
+    transition:
+        opacity 0.15s,
+        color 0.15s,
+        border-color 0.15s;
+}
+
+.a5-code .a5-code__copy svg {
+    width: 14px;
+    height: 14px;
+}
+
+.a5-code .a5-code__copy:hover {
+    border-color: var(--a5-link);
+    color: var(--a5-link);
+}
+
+.a5-code .a5-code__copy[data-done] {
+    border-color: var(--a5-alert-tip);
+    color: var(--a5-alert-tip-ink);
+}
+
+.a5-code .a5-code__copy:focus-visible {
+    outline: 2px solid var(--a5-link);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .a5-code .a5-code__copy {
+        opacity: 0;
+    }
+
+    .a5-code:hover .a5-code__copy,
+    .a5-code .a5-code__copy:focus-visible,
+    .a5-code .a5-code__copy[data-done] {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .a5-code .a5-code__copy {
+        transition: none;
+    }
+}

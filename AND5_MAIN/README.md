@@ -109,6 +109,8 @@ and5-md <INPUT_FILE | INPUT_FOLDER> --check [options]
 | `--fragment` | Only the HTML of the article, without `<html>`, CSS and scripts |
 | `--lang <code>` | Language of pages without `lang`: `en` (default), `ru`, `fi` |
 | `--html <mode>` | HTML inside Markdown: `safe` (default) or `trusted` |
+| `--site <url>` | Home page of the site: links of the breadcrumbs, tags and author, footer with links |
+| `--site-name <text>` | Name in the footer: `© <year> <text>` |
 | `--drafts` | Convert pages with `draft: true` too |
 | `--strict` | Exit code 1 also for warnings |
 | `--help`, `--version` | Help, version |
@@ -125,8 +127,11 @@ Result:
 <OUTPUT_FOLDER>\<sub>\<page>.html     one HTML file for each .md file
 <OUTPUT_FOLDER>\<sub>\<image>         local images and linked files of the input folder
 <OUTPUT_FOLDER>\and5-article.css      tokens and styles
+<OUTPUT_FOLDER>\fonts\*.woff2         Inter and Fragment Mono for the styles
 <OUTPUT_FOLDER>\mermaid.min.js        only when a page has a diagram
 ```
+
+Page: contents bar at the top of the window (`--toc`), head (breadcrumbs, tags, title, author bar), text with a copy button in each code block, `description` as a big quote at the end, footer (only with `--site`). The page uses the theme that the user selected on the home page: `localStorage` key `and5-theme` = `light` or `dark`; no value = theme of the system.
 
 Exit code: `0` all pages converted, `1` a page failed or a warning with `--strict`, `2` wrong arguments or input not found. A bad page does not stop the other pages.
 
@@ -157,6 +162,7 @@ Exit code: `0` all pages converted, `1` a page failed or a warning with `--stric
 | `[text](https://...)` | The same link with `rel="noopener"` |
 | `![text](a.png)` | `<img>` with lazy loading from the second image on |
 | `<a id="part"></a>`, `<kbd>`, `<details>` and other safe HTML | Stays |
+| `<div class="a5-callout">` | Stays: a grey callout block |
 | `<script>`, `<style>`, `<iframe>`, `<form>`, `onclick`, `style=`, `javascript:` | Removed with a warning |
 
 There are no `style` attributes in the HTML of an article. A strict `Content-Security-Policy` blocks such attributes.
@@ -203,12 +209,14 @@ lang: en
 | Field | Tool | Site | Use |
 |---|---|---|---|
 | `title` | optional: else the first heading, else the file name | required, up to 110 characters | `<title>`, heading |
-| `description` | optional | required, up to 300 characters | Search engines, link preview |
+| `description` | optional | required, up to 300 characters | Search engines, link preview, big quote at the end of the page |
 | `date` | optional | required | Date of the article, order in lists |
 | `updated` | optional | optional | Date of the change |
 | `tags` | optional | required, at least one | Tag pages |
 | `lang` | optional, `--lang` | required: `en`, `ru`, `fi` | `<html lang>`, texts of alerts |
 | `draft` | optional | optional | `true`: the page is not made |
+| `section`, `section_title` | optional | not used | Breadcrumbs "Blog / <section_title or section>" |
+| `author`, `author_role`, `author_initials` | optional | not used | Author bar under the title; initials else from `author` |
 
 In the site a wrong or missing field stops the build. In the tool a wrong field gives a warning, broken YAML gives `FAIL`.
 

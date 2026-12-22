@@ -7,6 +7,14 @@ export type FrontMatter = {
     tags: string[];
     lang?: string;
     draft: boolean;
+    // Head of the page (renderPage): breadcrumbs and the author bar.
+    // section: name for the link to the shelf of the site, sectionTitle: its text (else section).
+    section?: string;
+    sectionTitle?: string;
+    author?: string;
+    authorRole?: string;
+    // Text in the circle of the author bar (else the first letters of `author`).
+    authorInitials?: string;
     data: Record<string, unknown>;
 };
 

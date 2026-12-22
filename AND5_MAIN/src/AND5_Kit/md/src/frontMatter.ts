@@ -7,6 +7,18 @@ import type { FrontMatter } from './types.ts';
 const FRONT_MATTER_PATTERN = /^﻿?---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}(?:[T ].*)?$/;
 
+// Text fields: name in FrontMatter, name in the YAML.
+const TEXT_FIELDS = [
+    ['title', 'title'],
+    ['description', 'description'],
+    ['lang', 'lang'],
+    ['section', 'section'],
+    ['sectionTitle', 'section_title'],
+    ['author', 'author'],
+    ['authorRole', 'author_role'],
+    ['authorInitials', 'author_initials'],
+] as const;
+
 type ParsedFrontMatter = {
     frontMatter: FrontMatter;
     body: string;
@@ -30,13 +42,13 @@ export function parseFrontMatter(source: string): ParsedFrontMatter {
     const problems: string[] = [];
     const frontMatter: FrontMatter = { tags: [], draft: false, data };
 
-    for (const field of ['title', 'description', 'lang'] as const) {
-        const value = data[field];
+    for (const [field, name] of TEXT_FIELDS) {
+        const value = data[name];
 
         if (typeof value === 'string' && value.trim() !== '') {
             frontMatter[field] = value.trim();
         } else if (value !== undefined) {
-            problems.push(`"${field}" must be a text`);
+            problems.push(`"${name}" must be a text`);
         }
     }
 

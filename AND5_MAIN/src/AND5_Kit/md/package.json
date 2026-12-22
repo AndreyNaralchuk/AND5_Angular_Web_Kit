@@ -16,6 +16,8 @@
             "default": "./index.js"
         },
         "./styles/article.css": "./styles/article.css",
+        "./styles/article-head.css": "./styles/article-head.css",
+        "./styles/fonts/*": "./styles/fonts/*",
         "./styles/tokens.css": "./styles/tokens.css"
     },
     "scripts": {

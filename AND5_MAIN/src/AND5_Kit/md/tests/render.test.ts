@@ -21,6 +21,24 @@ describe('front matter', () => {
         expect(warnings).toEqual([]);
     });
 
+    it('gives the fields of the head', async () => {
+        const { frontMatter, warnings } = await renderMarkdown(
+            '---\nsection: ai\nsection_title: ИИ\nauthor: A B\nauthor_role: R\nauthor_initials: X\n---\nText',
+        );
+
+        expect(frontMatter).toMatchObject({
+            section: 'ai',
+            sectionTitle: 'ИИ',
+            author: 'A B',
+            authorRole: 'R',
+            authorInitials: 'X',
+        });
+        expect(warnings).toEqual([]);
+        expect((await renderMarkdown('---\nauthor: 5\n---\nText')).warnings[0]?.message).toBe(
+            '"author" must be a text',
+        );
+    });
+
     it('reports wrong fields and leaves them out', async () => {
         const { frontMatter, warnings } = await renderMarkdown('---\ntitle: 5\ndate: 2026-02-31\ntags: a\n---\nText');
 
@@ -185,23 +203,98 @@ describe('page', () => {
     });
 
     it('loads Mermaid only for a page with a diagram', async () => {
-        expect(renderPage(await renderMarkdown('Text'), options)).not.toContain('<script');
+        expect(renderPage(await renderMarkdown('Text'), options)).not.toContain('<script src=');
         expect(renderPage(await renderMarkdown('```mermaid\npie\n```'), options)).toContain('<script src="m.js">');
     });
 
-    it('puts the contents after the title', async () => {
+    it('applies the theme of the home page before the CSS', async () => {
+        const page = renderPage(await renderMarkdown('Text'), options);
+
+        expect(page).toMatch(/localStorage\.getItem\('and5-theme'\)[\s\S]*<link rel="stylesheet"/);
+    });
+
+    it('puts the contents bar above the head, the head above the text', async () => {
         const page = renderPage(await renderMarkdown('# A\n\nText\n\n## B\n\n## C'), options);
 
-        expect(page).toMatch(/<\/h1>\n<nav class="a5-toc"/);
+        expect(page).toMatch(/<main class="a5-article">\n<details class="a5-toc">[\s\S]*<\/details>\n<header/);
+        expect(page).toMatch(/<header class="a5-article__head">\n<h1[^>]*>A[\s\S]*<\/header>\n<p>Text<\/p>/);
+        expect(page.match(/<h1/g)).toHaveLength(1);
     });
 
-    it('has contents from the headings of level 2 and 3', async () => {
-        const { headings } = await renderMarkdown('# A\n\n## B\n\n### C\n\n#### D');
+    it('has contents from the headings of level 2 and 3, numbers only for level 2', async () => {
+        const { headings } = await renderMarkdown('# A\n\n## B\n\n### C\n\n#### D\n\n## E');
+        const toc = renderToc(headings, 'en');
 
         expect(renderToc(headings, 'ru')).toContain('Содержание');
-        expect(renderToc(headings, 'en').match(/<li /g)).toHaveLength(2);
+        expect(toc.match(/<li /g)).toHaveLength(3);
+        expect(toc.match(/<span class="a5-toc__num">\d+<\/span>/g)).toEqual([
+            '<span class="a5-toc__num">01</span>',
+            '<span class="a5-toc__num">02</span>',
+        ]);
         expect(renderToc(headings.slice(0, 2), 'en')).toBe('');
     });
+
+    const head = [
+        '---',
+        'title: T',
+        'description: Lead <text>',
+        'date: 2026-12-12',
+        'tags: [ai, web]',
+        'lang: ru',
+        'section: ai',
+        'section_title: ИИ',
+        'author: Андрей Наральчук',
+        'author_role: Автор',
+        '---',
+        'Text',
+    ].join('\n');
+
+    it('shows the front matter in the head: breadcrumbs, tags, lead text, author bar', async () => {
+        const page = renderPage(await renderMarkdown(head), options);
+
+        expect(page).toContain('<span>Блог</span><span aria-hidden="true">/</span><span>ИИ</span>');
+        expect(page).toContain('<ul class="a5-tags" aria-label="Теги">\n<li><span>ai</span></li>');
+        // The description is the last block of the article.
+        expect(page).toContain('<p class="a5-article__lead">Lead &lt;text&gt;</p>\n</main>');
+        expect(page).toContain('<span class="a5-byline__avatar" aria-hidden="true">АН</span>');
+        expect(page).toContain('<p class="a5-byline__role">Автор</p>');
+        expect(page).toContain('<time datetime="2026-12-12">12 дек. 2026 г.</time>');
+        expect(page).toContain('<span>1 мин чтения</span>');
+        expect(page).not.toContain('<footer');
+    });
+
+    it('links the head to the site and adds the footer with --site', async () => {
+        const page = renderPage(await renderMarkdown(head), { ...options, siteHref: '../', siteName: 'andrey.fi' });
+
+        expect(page).toContain('<a href="../#shelves">Блог</a>');
+        expect(page).toContain('<a href="../#shelf-ai">ИИ</a>');
+        expect(page).toContain('<li><a href="../#shelf-web">web</a></li>');
+        expect(page).toContain('<a class="a5-byline__name" href="../">Андрей Наральчук</a>');
+        expect(page).toMatch(/<footer class="a5-footer">[\s\S]*<a href="..\/#projects">Мои проекты<\/a>/);
+        expect(page).toMatch(/<span>© \d{4} andrey\.fi<\/span>\n<\/footer>/);
+    });
+
+    it('has no head lines without the fields', async () => {
+        const page = renderPage(await renderMarkdown('Text'), options);
+
+        expect(page).not.toContain('a5-article__top');
+        expect(page).not.toContain('a5-byline');
+        expect(page).not.toContain('a5-article__lead');
+    });
+
+    it('adds the copy button script only for a page with code, in the language of the page', async () => {
+        const page = renderPage(await renderMarkdown('---\nlang: fi\n---\n```ts\nlet a = 1;\n```'), options);
+
+        expect(page).toContain('"Kopioi"');
+        expect(renderPage(await renderMarkdown('Text'), options)).not.toContain('a5-code__copy');
+    });
+});
+
+it('keeps the callout block in the mode "safe"', async () => {
+    const { html, warnings } = await renderMarkdown('<div class="a5-callout">\n\n**Tip:** x\n\n</div>');
+
+    expect(html).toContain('<div class="a5-callout">');
+    expect(warnings).toEqual([]);
 });
 
 it('counts words without code blocks', async () => {

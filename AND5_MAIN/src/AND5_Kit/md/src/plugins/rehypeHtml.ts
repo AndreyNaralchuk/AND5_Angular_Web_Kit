@@ -18,7 +18,7 @@ const SCHEMA: Schema = {
         ...defaultSchema.attributes,
         '*': [...(defaultSchema.attributes?.['*'] ?? []), 'id', 'title', 'lang'],
         code: [['className', /^language-./], 'dataTitle'],
-        div: [...(defaultSchema.attributes?.['div'] ?? []), ['className', /^a5-alert/], ['role', 'note']],
+        div: [...(defaultSchema.attributes?.['div'] ?? []), ['className', /^a5-alert/, 'a5-callout'], ['role', 'note']],
         p: [['className', 'a5-alert__title']],
         time: ['dateTime'],
     },

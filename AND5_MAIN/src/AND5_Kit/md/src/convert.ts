@@ -8,12 +8,16 @@ import type { MdOptions, MdResult, MdWarning } from './types.ts';
 
 const CSS_NAME = 'and5-article.css';
 const MERMAID_NAME = 'mermaid.min.js';
+const FONTS_FOLDER = 'fonts';
 const SKIPPED_FOLDERS = ['node_modules', 'dist', 'vendor'];
 
 export type ConvertOptions = MdOptions & {
     // true: only the HTML of the article, without <html>, CSS and scripts.
     isFragment?: boolean;
     hasToc?: boolean;
+    // Home page of the site and its name: see PageOptions. '' = no links to the site, no footer.
+    siteHref?: string;
+    siteName?: string;
     // true: pages with "draft: true" are converted too.
     withDrafts?: boolean;
     // true: check only, no file is written.
@@ -202,6 +206,8 @@ async function writePages(pages: Page[], outputRoot: string, options: ConvertOpt
                       cssHref: prefix + CSS_NAME,
                       mermaidHref: prefix + MERMAID_NAME,
                       hasToc: options.hasToc === true,
+                      siteHref: options.siteHref ?? '',
+                      siteName: options.siteName ?? '',
                   });
 
         await mkdir(path.dirname(page.output), { recursive: true });
@@ -218,8 +224,17 @@ async function writePages(pages: Page[], outputRoot: string, options: ConvertOpt
     const css = [
         await readFile(require.resolve('@and5/md/styles/tokens.css'), 'utf8'),
         await readFile(require.resolve('@and5/md/styles/article.css'), 'utf8'),
+        await readFile(require.resolve('@and5/md/styles/article-head.css'), 'utf8'),
     ];
     await writeFile(path.join(outputRoot, CSS_NAME), css.join('\n'), 'utf8');
+
+    // Fonts of article-head.css: fonts/<name>.woff2 next to the CSS.
+    const fonts = path.join(path.dirname(require.resolve('@and5/md/styles/article-head.css')), 'fonts');
+    await mkdir(path.join(outputRoot, FONTS_FOLDER), { recursive: true });
+
+    for (const font of await readdir(fonts)) {
+        await copyFile(path.join(fonts, font), path.join(outputRoot, FONTS_FOLDER, font));
+    }
 
     if (hasMermaid) {
         await copyFile(require.resolve('mermaid/dist/mermaid.min.js'), path.join(outputRoot, MERMAID_NAME));
