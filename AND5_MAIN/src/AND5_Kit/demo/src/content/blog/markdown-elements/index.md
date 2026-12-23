@@ -48,7 +48,7 @@ flowchart LR
 
 ## Links and footnotes
 
-The next article is [in Russian](../russian-article/index.md#tables). A footnote is here[^1].
+The next article is [about tables and code](../tables-and-code/index.md#tables). A footnote is here[^1].
 
 - [x] Task that is done
 - [ ] Task that is open

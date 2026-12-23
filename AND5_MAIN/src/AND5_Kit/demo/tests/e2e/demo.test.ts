@@ -99,7 +99,7 @@ afterAll(async () => {
 
 describe('static files', () => {
     it('a page without an island loads no JavaScript file', () => {
-        for (const page of ['index.html', 'blog/index.html', 'blog/russian-article/index.html']) {
+        for (const page of ['index.html', 'blog/index.html', 'blog/tables-and-code/index.html']) {
             expect(readFileSync(path.join(DIST, page), 'utf8'), page).not.toMatch(/<script[^>]*\ssrc=|<astro-island/);
         }
     });
@@ -118,10 +118,10 @@ describe('static files', () => {
     });
 
     it('an article has canonical address, description and JSON-LD', () => {
-        const html = readFileSync(path.join(DIST, 'blog/russian-article/index.html'), 'utf8');
+        const html = readFileSync(path.join(DIST, 'blog/tables-and-code/index.html'), 'utf8');
 
-        expect(html).toContain('<html lang="ru"');
-        expect(html).toContain('<link rel="canonical" href="https://example.com/blog/russian-article/">');
+        expect(html).toContain('<html lang="en"');
+        expect(html).toContain('<link rel="canonical" href="https://example.com/blog/tables-and-code/">');
         expect(html).toContain('"@type":"BlogPosting"');
         expect(html).toContain('href="./../markdown-elements/"');
         expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
@@ -235,7 +235,7 @@ describe('in the browser', () => {
         await page.close();
     });
 
-    it.each(['/', '/blog/', '/blog/markdown-elements/', '/blog/russian-article/', '/tags/', '/contact/'])(
+    it.each(['/', '/blog/', '/blog/markdown-elements/', '/blog/tables-and-code/', '/tags/', '/contact/'])(
         'fits to a phone: %s',
         async (address) => {
             const { page, errors } = await open(base + address);
