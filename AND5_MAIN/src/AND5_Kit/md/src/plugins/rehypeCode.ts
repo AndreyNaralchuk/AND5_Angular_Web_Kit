@@ -1,15 +1,10 @@
 import type { Element, ElementContent, Root } from 'hast';
 import { toString } from 'hast-util-to-string';
-import {
-    bundledLanguages,
-    bundledLanguagesAlias,
-    codeToHast,
-    createCssVariablesTheme,
-    type ShikiTransformer,
-} from 'shiki';
+import { createCssVariablesTheme, type ShikiTransformer } from 'shiki/core';
 import { visit } from 'unist-util-visit';
 import type { VFile } from 'vfile';
 
+import { codeToHast, hasLanguage } from '../highlight.ts';
 import { addWarning, getReport } from '../report.ts';
 
 const PLAIN_LANGUAGES = ['', 'text', 'txt', 'plain', 'plaintext'];
@@ -102,7 +97,7 @@ function readBlock(pre: Element): CodeBlock | undefined {
 }
 
 async function renderCode(block: CodeBlock, file: VFile): Promise<ElementContent[]> {
-    const isKnown = Object.hasOwn(bundledLanguages, block.lang) || Object.hasOwn(bundledLanguagesAlias, block.lang);
+    const isKnown = hasLanguage(block.lang);
 
     if (!isKnown && !PLAIN_LANGUAGES.includes(block.lang)) {
         addWarning(file, 'unknown-language', `No syntax colors for "${block.lang}"`, block.pre.position?.start.line);

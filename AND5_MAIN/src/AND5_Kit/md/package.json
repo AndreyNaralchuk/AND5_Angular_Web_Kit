@@ -10,6 +10,9 @@
     "bin": {
         "and5-md": "cli.js"
     },
+    "browser": {
+        "./highlight.js": "./highlight.browser.js"
+    },
     "exports": {
         ".": {
             "types": "./index.d.ts",

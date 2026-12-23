@@ -3,10 +3,13 @@ import path from 'node:path';
 
 import type { Element } from 'hast';
 import rehypeParse from 'rehype-parse';
+import { createCssVariablesTheme } from 'shiki/core';
 import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
 import { describe, expect, it } from 'vitest';
 
+import * as browserHighlight from '../src/highlight.browser.ts';
+import * as nodeHighlight from '../src/highlight.ts';
 import { renderMarkdown, renderPage, renderToc, type MdWarningRule } from '../src/index.ts';
 
 async function rulesOf(source: string): Promise<MdWarningRule[]> {
@@ -331,5 +334,23 @@ describe('@and5/md/browser', () => {
         }
 
         expect(seen.size).toBeGreaterThan(10);
+    });
+
+    it('colors code without WebAssembly, the same as in Node.js', async () => {
+        const theme = createCssVariablesTheme({ name: 'and5' });
+        const samples = {
+            ts: 'const a: number = 1; // text',
+            ps1: 'Get-ChildItem -Path $env:TEMP | Select-Object -First 3',
+            json: '{ "a": [1, true, "b"] }',
+            sql: "SELECT * FROM node WHERE name = 'a'",
+            php: '<?php echo $a["b"] ?? 1;',
+        };
+
+        for (const [lang, text] of Object.entries(samples)) {
+            const inBrowser = await browserHighlight.codeToHast(text, { theme, lang });
+            expect(inBrowser, lang).toEqual(await nodeHighlight.codeToHast(text, { theme, lang }));
+        }
+
+        expect(browserHighlight.hasLanguage('toString')).toBe(false);
     });
 });
