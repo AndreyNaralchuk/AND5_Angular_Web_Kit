@@ -1,6 +1,6 @@
 {
     "name": "@and5/md",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Markdown to HTML: one set of remark and rehype plugins for the and5-md tool and for Astro",
     "license": "MIT",
     "type": "module",
@@ -14,6 +14,10 @@
         ".": {
             "types": "./index.d.ts",
             "default": "./index.js"
+        },
+        "./browser": {
+            "types": "./browser.d.ts",
+            "default": "./browser.js"
         },
         "./styles/article.css": "./styles/article.css",
         "./styles/article-head.css": "./styles/article-head.css",

@@ -12,18 +12,18 @@ export const PROJECTS = [
         id: 'package-md',
         title: '@and5/md',
         description: 'Markdown to HTML: the tool and5-md and the plugins for Astro.',
-        details: 'TypeScript, v0.2.0',
+        details: 'TypeScript, v0.3.0',
     },
     {
         id: 'package-ui',
         title: '@and5/ui',
         description: 'Design tokens and Angular components.',
-        details: 'Angular, v0.2.0',
+        details: 'Angular, v0.3.0',
     },
     {
         id: 'package-astro',
         title: '@and5/astro',
         description: 'Site configuration, layouts, home page, SEO.',
-        details: 'Astro, v0.2.0',
+        details: 'Astro, v0.3.0',
     },
 ];

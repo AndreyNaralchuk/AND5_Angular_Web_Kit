@@ -1,6 +1,6 @@
 # AND5 Angular Web Kit: architecture v1
 
-> **Status:** the base is implemented (v0.2.0), the component plan is ahead
+> **Status:** the base is implemented (v0.3.0), the component plan is ahead
 > **Date:** 2026-12-20 (layout: AWC stage style)
 > **Scope of v1:** design, Markdown → HTML, build of a static site. The first site is `andrey.fi`.
 > **Based on:**

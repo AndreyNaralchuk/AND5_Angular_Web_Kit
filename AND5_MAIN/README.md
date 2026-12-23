@@ -13,7 +13,7 @@ Short version: [README.md](../README.md). Architecture: [AND5_Angular_Web_Kit_Ar
 
 A web framework for static sites with articles. It has three packages: `@and5/md` (Markdown to HTML and the tool `and5-md`), `@and5/ui` (design tokens and Angular components) and `@and5/astro` (Astro configuration, layouts, SEO). The site gives the texts, the addresses and the pages.
 
-**Status: v0.2.0, the base works, not connected to andrey.fi yet.** 92 tests and 18 browser tests OK (2026-12-23). Details: [Status](#status).
+**Status: v0.3.0, the base works, not connected to andrey.fi yet.** 93 tests and 18 browser tests OK (2026-12-23). Details: [Status](#status).
 
 ---
 
@@ -379,7 +379,7 @@ Names: new files, classes and keys have the prefix `AND5_` or `and5-`.
 
 | Package | Version |
 |---|---|
-| `@and5/md`, `@and5/ui`, `@and5/astro` | Files `and5-...-0.2.0.tgz`, all three |
+| `@and5/md`, `@and5/ui`, `@and5/astro` | Files `and5-...-0.3.0.tgz`, all three |
 | `astro` | 7.5.2 |
 | `@angular/animations`, `common`, `compiler`, `compiler-cli`, `core`, `language-service`, `platform-browser`, `platform-server` | 22.3.3 |
 | `@angular/build` | 22.3.2 |
@@ -405,6 +405,7 @@ const { items } = await convertPath('docs', 'html', { hasToc: true });
 |---|---|
 | `renderMarkdown(source, options, filePath)` | HTML of the article, title, front matter, headings, links, warnings |
 | `convertPath(input, outputDir, options)` | Converts files, the same work as the tool |
+| `renderMarkdown`, `renderPage` from `@and5/md/browser` | The same functions for a page in the browser, without Node.js. Example: the preview of AND5 FMS |
 | `renderPage(result, options)` | Complete HTML file |
 | `createMdPlugins(options)` | Plugins for another remark and rehype pipeline |
 

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import type { Element } from 'hast';
 import rehypeParse from 'rehype-parse';
 import { unified } from 'unified';
@@ -305,4 +308,28 @@ it('counts words without code blocks', async () => {
 
     expect(words).toBe(3);
     expect(readingMinutes).toBe(1);
+});
+
+describe('@and5/md/browser', () => {
+    it('loads no module of Node.js', () => {
+        const source = path.resolve(import.meta.dirname, '../src');
+        const queue = [path.join(source, 'browser.ts')];
+        const seen = new Set<string>();
+
+        for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
+            if (seen.has(file)) {
+                continue;
+            }
+            seen.add(file);
+
+            for (const [, target = ''] of readFileSync(file, 'utf8').matchAll(/from '([^']+)'/g)) {
+                expect(target, file).not.toMatch(/^node:/);
+                if (target.startsWith('.')) {
+                    queue.push(path.resolve(path.dirname(file), target));
+                }
+            }
+        }
+
+        expect(seen.size).toBeGreaterThan(10);
+    });
 });
