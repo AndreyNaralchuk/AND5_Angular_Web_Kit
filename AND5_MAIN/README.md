@@ -11,9 +11,9 @@ Short version: [README.md](../README.md). Architecture: [AND5_Angular_Web_Kit_Ar
 
 <hr>
 
-A web framework for static sites with articles. It has three packages: `@and5/md` (Markdown to HTML and the tool `and5-md`), `@and5/ui` (design tokens and Angular components) and `@and5/astro` (Astro configuration, layouts, SEO). The site gives the texts, the addresses and the pages.
+A web framework for static sites with articles. It has three packages: `@and5/md` (Markdown to HTML and the tool `and5-md`, [on npm](https://www.npmjs.com/package/@and5/md)), `@and5/ui` (design tokens and Angular components) and `@and5/astro` (Astro configuration, layouts, SEO). The site gives the texts, the addresses and the pages.
 
-**Status: v0.3.0, the base works, not connected to andrey.fi yet.** 94 tests and 18 browser tests OK (2026-12-23). Details: [Status](#status).
+**Status: v0.3.1, the base works, not connected to andrey.fi yet.** 94 tests and 18 browser tests OK (2026-12-23). Details: [Status](#status).
 
 ---
 
@@ -128,7 +128,7 @@ Result:
 <OUTPUT_FOLDER>\<sub>\<page>.html     one HTML file for each .md file
 <OUTPUT_FOLDER>\<sub>\<image>         local images and linked files of the input folder
 <OUTPUT_FOLDER>\and5-article.css      tokens and styles
-<OUTPUT_FOLDER>\fonts\*.woff2         Inter and Fragment Mono for the styles
+<OUTPUT_FOLDER>\fonts\                Inter and Fragment Mono for the styles, with their licenses
 <OUTPUT_FOLDER>\mermaid.min.js        only when a page has a diagram
 ```
 
@@ -379,7 +379,7 @@ Names: new files, classes and keys have the prefix `AND5_` or `and5-`.
 
 | Package | Version |
 |---|---|
-| `@and5/md`, `@and5/ui`, `@and5/astro` | Files `and5-...-0.3.0.tgz`, all three |
+| `@and5/md`, `@and5/ui`, `@and5/astro` | Files `and5-...-0.3.1.tgz`, all three |
 | `astro` | 7.5.2 |
 | `@angular/animations`, `common`, `compiler`, `compiler-cli`, `core`, `language-service`, `platform-browser`, `platform-server` | 22.3.3 |
 | `@angular/build` | 22.3.2 |
@@ -597,6 +597,14 @@ A new Markdown case:
 3. `npm run release` packs `out\md`, `out\astro`, `out\ui` and writes `out\releases\and5-<package>-<version>.tgz`. An existing version is not overwritten.
 4. In the site: `npm install <path to the three files>`.
 
+Only `@and5/md` is on npm: [www.npmjs.com/package/@and5/md](https://www.npmjs.com/package/@and5/md) (`publishConfig`, own `README.md`, `LICENSE`). Only the owner publishes, a version cannot be replaced later:
+
+```powershell
+cd F:\DEV_HOME\WEB_Projects\AND5_Angular_Web_Kit\AND5_MAIN
+npm login
+npm publish .\out\releases\and5-md-0.3.1.tgz
+```
+
 ---
 
 <a id="status"></a>
@@ -642,4 +650,4 @@ An article also loads its fonts: 71 to 149 KB, one time for the site.
 
 Copyright (c) 2026 Andrey Naralchuk. MIT License: use, change and distribution are allowed, the copyright notice and the license text must stay. Full text: [`LICENSE`](../LICENSE).
 
-Libraries of other authors (npm) keep their own licenses.
+Libraries of other authors (npm) keep their own licenses. The fonts Inter and Fragment Mono in `src\AND5_Kit\md\styles\fonts\` have the SIL Open Font License 1.1, the texts are next to them.

@@ -1,5 +1,5 @@
 // Builds one TypeScript module into a ready package in out/<module>: cleans the folder, runs tsc,
-// copies package.json and the folders of the package (styles, layouts, components), then links node_modules/@and5/<module> to it.
+// copies package.json, LICENSE, README.md (if the module has one) and the folders of the package (styles, layouts, components), then links node_modules/@and5/<module> to it.
 // tokens.css has one source: src/AND5_Kit/ui/styles. The package @and5/md gets a copy for pages without Angular.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -35,6 +35,12 @@ for (const folder of ['styles', 'layouts', 'components']) {
     if (existsSync(path.join(project, folder))) {
         cpSync(path.join(project, folder), path.join(out, folder), { recursive: true });
     }
+}
+
+cpSync(path.join(root, '..', 'LICENSE'), path.join(out, 'LICENSE'));
+
+if (existsSync(path.join(project, 'README.md'))) {
+    cpSync(path.join(project, 'README.md'), path.join(out, 'README.md'));
 }
 
 if (name === 'md') {

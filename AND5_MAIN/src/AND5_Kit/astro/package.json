@@ -1,6 +1,6 @@
 {
     "name": "@and5/astro",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "description": "Astro part of the AND5 web framework: site configuration, article schema, layouts, SEO",
     "license": "MIT",
     "type": "module",
@@ -41,7 +41,7 @@
     },
     "dependencies": {
         "@analogjs/astro-angular": "3.2.0",
-        "@and5/md": "0.3.0",
+        "@and5/md": "0.3.1",
         "@astrojs/markdown-remark": "7.4.0",
         "@astrojs/mdx": "8.2.0",
         "@astrojs/sitemap": "3.7.8",

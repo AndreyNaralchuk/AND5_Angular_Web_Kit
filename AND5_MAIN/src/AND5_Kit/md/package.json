@@ -1,8 +1,38 @@
 {
     "name": "@and5/md",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "description": "Markdown to HTML: one set of remark and rehype plugins for the and5-md tool and for Astro",
+    "keywords": [
+        "markdown",
+        "markdown-to-html",
+        "html",
+        "converter",
+        "cli",
+        "remark",
+        "rehype",
+        "gfm",
+        "github-alerts",
+        "mermaid",
+        "shiki",
+        "syntax-highlighting",
+        "sanitize",
+        "static-site",
+        "astro"
+    ],
+    "homepage": "https://github.com/AndreyNaralchuk/AND5_Angular_Web_Kit/tree/main/AND5_MAIN/src/AND5_Kit/md#readme",
+    "bugs": {
+        "url": "https://github.com/AndreyNaralchuk/AND5_Angular_Web_Kit/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/AndreyNaralchuk/AND5_Angular_Web_Kit.git",
+        "directory": "AND5_MAIN/src/AND5_Kit/md"
+    },
+    "author": "Andrey Naralchuk",
     "license": "MIT",
+    "publishConfig": {
+        "access": "public"
+    },
     "type": "module",
     "engines": {
         "node": ">=24.15.0"
@@ -31,6 +61,8 @@
         "build": "node ../../../tools/build-ts.mjs"
     },
     "dependencies": {
+        "@types/hast": "3.0.5",
+        "@types/mdast": "4.0.4",
         "github-slugger": "2.0.0",
         "hast-util-to-string": "3.0.1",
         "mermaid": "13.0.0",

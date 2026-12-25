@@ -2,6 +2,8 @@
 
 A web framework for static sites with articles: design tokens, Angular components, Markdown to HTML and an Astro site build. The layout is like the AWC `stage` folder: `AND5_MAIN` is the stage. Full description: [AND5_MAIN\README.md](AND5_MAIN/README.md). Project standard: [AND5_Project_Standard.md](AND5_MAIN/docs/AND5_Project_Standard.md).
 
+The Markdown converter is on npm: [@and5/md](https://www.npmjs.com/package/@and5/md). Install: `npm install @and5/md`.
+
 | AWC | AND5 |
 |---|---|
 | `stage\` | `AND5_MAIN\` |

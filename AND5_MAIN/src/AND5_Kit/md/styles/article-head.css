@@ -11,7 +11,7 @@
    lang     -> <html lang>, not shown as text
    section_title -> text of the section in the breadcrumbs (else section) */
 
-/* Inter and Fragment Mono, files in fonts\ next to the CSS (the tool copies them). Google Fonts, SIL Open Font License 1.1.
+/* Inter and Fragment Mono, files in fonts\ next to the CSS (the tool copies them). Google Fonts, SIL Open Font License 1.1 (fonts\*-OFL.txt).
    No request to another server. */
 @font-face {
     font-family: 'Fragment Mono';
@@ -172,7 +172,7 @@
     font-weight: 600;
 }
 
-/* Layout from f:\DEV_HOME\AI_Projects\CodeStyles\Articles\Article_layout_style_EN.md, chapter 9. */
+/* Layout of the head: breadcrumbs, tags, title. */
 
 /* Breadcrumbs above the tags: capitals, small, bold, letter spacing. */
 .and5-crumbs {
@@ -482,7 +482,7 @@ body {
     --and5-alert-icon: '✕';
 }
 
-/* Article fonts as on jenni.ai (C:\Users\andrey\Pictures\6.png). Values from their CSS:
+/* Article fonts as on jenni.ai. Values from their CSS:
    text     Inter 16px / 1.6em, weight 400, letter spacing -0.011em, colour #364153, 20px between blocks
    h1       Inter 52px / 1.12em, 500, -0.01em, #101828   (46px under 1200px, 38px / 1.3em under 810px)
    h2       Inter 32px / 1.2em,  500, -0.01em, #1e2938   (24px / 1.3em under 1200px)
