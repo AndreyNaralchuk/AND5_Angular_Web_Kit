@@ -76,7 +76,7 @@ Assets that a tool takes only from its own folder (Angular) are copied from `src
 
 5. The old name `AND5_KIT_HOME` is replaced by `AND5_ROOT`.
 6. Never print or list environment variables by the prefix `AND5_`. A secret key variable has this prefix.
-7. There are two READMEs (owner decision, 2026-12-19). The root one is short. `AND5_MAIN\README.md` is the full one.
+7. There are two READMEs (owner decision, 2026-12-19). The root one is short. `AND5_MAIN\README.md` is the full one. Exception, the Kit (2026-12-25): the full one is `AND5_MAIN\docs\README_FULL.md`, `AND5_MAIN\README.md` only links to it, and there is no `INDEX.md`. Style: `F:\DEV_HOME\AI_Projects\CodeStyles\AND5_program_documentation_style_EN.md`.
 8. Texts: English first, short sentences, simple words (ASD-STE100). Kit: English only. FMS: English + `<name>_RU.md` pairs. andrey_fi: `TECH_STACK.md` in Russian.
 9. `AND5_aw.ps1 <command> [args]` is the one entry, as `aw` in AWC. The commands `start`, `build`, `check`, `release` call `AND5_<command>.ps1` and pass the args. No command or `help` prints the list.
 10. One `package.json` and one `node_modules` in `AND5_MAIN`. A module with its own `package.json` is an npm workspace of it.
