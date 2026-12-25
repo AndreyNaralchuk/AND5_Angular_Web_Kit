@@ -76,6 +76,20 @@ async function open(address: string): Promise<{ page: Page; errors: string[] }> 
     return { page, errors };
 }
 
+// Texts of the diagrams that are wider than the box around them. Mermaid calculates the boxes for its own font:
+// a style of the page that changes the font of the <svg> makes the text too wide.
+function findWideTexts(page: Page): Promise<string[]> {
+    return page.$$eval('.and5-diagram svg g.node', (nodes) =>
+        nodes.flatMap((node) => {
+            const box = node.querySelector('rect, polygon, path')?.getBoundingClientRect();
+
+            return [...node.querySelectorAll('text')]
+                .filter((text) => box === undefined || text.getBoundingClientRect().width > box.width)
+                .map((text) => text.textContent ?? '');
+        }),
+    );
+}
+
 beforeAll(async () => {
     const executablePath = BROWSERS.find((file) => file !== '' && existsSync(file));
 
@@ -133,6 +147,7 @@ describe('in the browser', () => {
         const { page, errors } = await open(base + '/blog/markdown-elements/');
         await page.waitForSelector('.mermaid svg');
 
+        expect(await findWideTexts(page)).toEqual([]);
         expect(await page.$$eval('.and5-code__copy', (items) => items.length)).toBe(1);
         expect(errors).toEqual([]);
         await page.close();
@@ -277,13 +292,17 @@ describe('in the browser', () => {
         const folder = mkdtempSync(path.join(tmpdir(), 'and5-e2e-'));
 
         try {
-            writeFileSync(path.join(folder, 'a.md'), '# A\n\n```mermaid\nflowchart LR\n    A --> B\n```\n');
+            writeFileSync(
+                path.join(folder, 'a.md'),
+                '# A\n\n```mermaid\nclassDiagram\n    class MdResult {\n        frontMatter FrontMatterWithLongName\n    }\n```\n',
+            );
             spawnSync(process.execPath, [path.join(ROOT, 'out/md/cli.js'), 'a.md', 'out'], {
                 cwd: folder,
             });
             const { page, errors } = await open(pathToFileURL(path.join(folder, 'out/a.html')).href);
-            await page.waitForSelector('.mermaid svg');
+            await page.waitForSelector('.mermaid svg g.node');
 
+            expect(await findWideTexts(page)).toEqual([]);
             expect(errors).toEqual([]);
             await page.close();
         } finally {

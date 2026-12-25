@@ -284,9 +284,16 @@ body {
     margin: 0;
 }
 
-.and5-diagram .mermaid:not([data-processed]) {
+/* The text of a diagram that is not drawn yet. Only <pre>: the drawn <svg> has the class "mermaid" too. */
+.and5-diagram pre.mermaid:not([data-processed]) {
     text-align: left;
     font: var(--and5-size-small) / 1.5 var(--and5-font-code);
+}
+
+/* Mermaid calculates the boxes for its own font without extra distances. The values of the article must not get in. */
+.and5-diagram svg {
+    letter-spacing: normal;
+    word-spacing: normal;
 }
 
 /* Alerts */
